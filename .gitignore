@@ -1,0 +1,7 @@
+app/build/
+app/blackbird
+app/sic-blackbird-beauty
+app/vendor/
+*.tar.gz
+*.tar.xz
+*.rpm

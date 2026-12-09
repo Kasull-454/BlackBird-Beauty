@@ -1,0 +1,16 @@
+{
+  "name": "BlackBird Beauty",
+  "slug": "sic-blackbird-beauty",
+  "identifier": "dev.moissanite.sicblackbirdbeauty",
+  "version": "0.1.0",
+  "out": "build",
+  "icon": "assets/icons/icon.png",
+  "linux": {
+    "comment": "Combina pacchetti icone",
+    "categories": [
+      "Graphics"
+    ],
+    "webview": false,
+    "command": "sic-blackbird-beauty"
+  }
+}

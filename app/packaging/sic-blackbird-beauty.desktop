@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=BlackBird Beauty
+GenericName=Icon theme combiner
+GenericName[it]=Combina pacchetti icone
+Comment=Combine parts of icon themes into a new one, light and dark
+Comment[it]=Combina parti di più set di icone in un tema nuovo, chiaro e scuro
+Keywords=icons;icon theme;theme;pack;combine;
+Keywords[it]=icone;tema;temi di icone;pacchetto;combina;
+Exec=@APPDIR@/sic-blackbird-beauty
+Icon=@APPDIR@/sic-blackbird-beauty.png
+Terminal=false
+Categories=Graphics;
+StartupNotify=true
+StartupWMClass=sic-blackbird-beauty
