@@ -36,7 +36,7 @@ con un altro nome. Prima di condividere un pacchetto BlackBird, controlla le lic
 ## Installazione
 
 **Fedora 45 o successive**: pacchetto RPM `sic-blackbird-beauty` dal mio COPR, costruito con
-[`packaging/sic-blackbird-beauty.spec`](packaging/sic-blackbird-beauty.spec).
+[`sic-blackbird-beauty.spec`](sic-blackbird-beauty.spec).
 
 **Dai sorgenti** (Go 1.27):
 
@@ -52,7 +52,7 @@ Serve GTK 3 a runtime. Alcune funzioni usano strumenti di Plasma 6 (`knewstuff-d
 
 - `app/` — l'app (Go, [MyGo](https://github.com/egoist/mygo)); dettagli in [`app/README.md`](app/README.md).
 - `SPEC.md` — specifiche e fasi del progetto.
-- `packaging/` — lo spec RPM per COPR.
+- `sic-blackbird-beauty.spec` — lo spec RPM per COPR; `packaging/make-vendor.sh` ne prepara i moduli Go.
 
 Licenza [MIT](LICENSE) per il codice. L'icona è una gemma Moissanite con la sagoma di un SR-71
 Blackbird.
