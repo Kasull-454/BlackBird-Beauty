@@ -35,14 +35,10 @@ con un altro nome. Prima di condividere un pacchetto BlackBird, controlla le lic
 
 ## Installazione
 
-Fedora, dal mio COPR:
+**Fedora 45 o successive**: pacchetto RPM `sic-blackbird-beauty` dal mio COPR, costruito con
+[`packaging/sic-blackbird-beauty.spec`](packaging/sic-blackbird-beauty.spec).
 
-```bash
-sudo dnf copr enable kasull-454/chaotic-blackbird
-sudo dnf install sic-blackbird-beauty
-```
-
-Dai sorgenti (Go 1.27):
+**Dai sorgenti** (Go 1.27):
 
 ```bash
 cd app

@@ -16,17 +16,18 @@ Source1:        %{url}/releases/download/v%{version}/%{name}-%{version}-vendor.t
 
 ExclusiveArch:  x86_64 aarch64
 
-# MyGo asks for Go 1.27.3; any 1.27 compiles it (see %%prep)
+# MyGo asks for Go 1.27.3; any 1.27 compiles it (see %%prep). Fedora 45 and later
 BuildRequires:  golang >= 1.27
 BuildRequires:  desktop-file-utils
 
 # opened with dlopen, which the automatic dependencies do not see
-Requires:       gtk3
-Requires:       cairo
-Requires:       harfbuzz
-Requires:       fontconfig
-Requires:       libepoxy
-Requires:       libglvnd-egl
+# (both arches are 64-bit)
+Requires:       libgtk-3.so.0()(64bit)
+Requires:       libcairo.so.2()(64bit)
+Requires:       libharfbuzz.so.0()(64bit)
+Requires:       libfontconfig.so.1()(64bit)
+Requires:       libepoxy.so.0()(64bit)
+Requires:       libEGL.so.1()(64bit)
 Requires:       hicolor-icon-theme
 # "Scarica set", reading the colour scheme, making the pack the system's theme
 Recommends:     knewstuff
