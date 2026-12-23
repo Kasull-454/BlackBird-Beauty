@@ -58,8 +58,8 @@ cd app
 go tool mygo build && sh build/linux-amd64/install.sh && sh packaging/install-launcher.sh
 ```
 
-Serve la cartella di [libchiyuki](https://github.com/Kasull-454/libchiyuki) accanto a questa
-(`../libchiyuki`), come dice il `replace` in `app/go.mod`. Serve GTK 3 a runtime. Alcune funzioni usano strumenti di Plasma 6 (`knewstuff-dialog6`,
+[libchiyuki](https://github.com/Kasull-454/libchiyuki) arriva come ogni altro modulo Go, alla
+versione scritta in `app/go.mod`. Serve GTK 3 a runtime. Alcune funzioni usano strumenti di Plasma 6 (`knewstuff-dialog6`,
 `plasma-changeicons`): senza Plasma l'app funziona, ma quelle voci no.
 
 ## Struttura
