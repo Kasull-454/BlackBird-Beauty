@@ -1,11 +1,13 @@
 package main
 
 import (
-	"math"
+	"context"
 	"runtime"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/controls"
+	"github.com/Kasull-454/libchiyuki/kde"
 )
 
 const (
@@ -19,7 +21,7 @@ const (
 
 // ownControls tells that the window draws its controls itself, as SiC-tty:
 // on Windows and Linux the header holds minimize, maximize and close.
-var ownControls = runtime.GOOS != "darwin"
+var ownControls = controls.Own
 
 // framed sets a window's frame as SiC-tty does: frameless on Linux, where
 // the view draws the window's rounded shape.
@@ -42,108 +44,51 @@ func framed(o mygo.WindowOptions) mygo.WindowOptions {
 	return o
 }
 
-// Window control sizes, at 100%: each button and its icon, the gap
-// between buttons and the corner radius.
-const (
-	controlW, controlH = 28, 26
-	controlIcon        = 16
-	controlGap         = 2
-	controlRadius      = 6
-)
-
-// headerEnd is the padding at the right of a header that ends with the
-// window controls: the space above the buttons, so that close sits as far
-// from the card's right edge as from its top, at every scale.
-func headerEnd(scale float32) float32 {
-	if !ownControls {
-		return 10
-	}
-	return max(0, float32(headerH)-controlHeight(scale)) / 2
-}
-
-// controlHeight is the buttons' height at scale: their size rounded to a
-// whole pixel of the header's parity, so that the space above them, and at
-// their right, is a whole pixel too, the same on both sides at every scale.
-func controlHeight(scale float32) float32 {
-	h := int(math.Round(float64(controlH * scale)))
-	if (headerH-h)%2 != 0 {
-		h++
-	}
-	return float32(h)
-}
-
-// controlScales are the sizes the settings offer for the window controls.
-var controlScales = map[string]float32{"s": 0.8, "m": 1, "l": 1.25, "xl": 1.5}
-
 // controlScale is the scale of the window controls the settings choose.
 func (a *App) controlScale() float32 {
-	if s, ok := controlScales[a.st.WindowButtons]; ok {
+	if s, ok := controls.Scales[a.st.WindowButtons]; ok {
 		return s
 	}
 	return 1
 }
 
-// windowControls are a window's keep-above, minimize, maximize and close
-// buttons, at the right of a header, at scale times their size.
-func windowControls(c *ui.Context, pal *palette, w *mygo.Window, scale float32) {
-	if !ownControls || w == nil {
-		return
+// bar is a window's buttons (keep above, minimize, maximize, close…), in
+// the order and on the sides of the KDE settings: libchiyuki draws them.
+func (a *App) bar(pal *palette, w *mygo.Window) *controls.Bar {
+	b := &controls.Bar{
+		Scale:   a.controlScale(),
+		HeaderH: headerH,
+		Colors: controls.Colors{
+			Muted: pal.textMuted, Text: pal.text, Hover: pal.rowHover,
+			Accent: pal.accent, Danger: pal.danger,
+		},
+		Labels: &controls.Italian,
 	}
-	px := func(v float32) float32 { return float32(math.Round(float64(v * scale))) }
-	control := func(key, label string, svg *ui.SVG) ui.Element {
-		b := ui.ButtonBase(c.Key(key)).Size(px(controlW), controlHeight(scale)).Radius(px(controlRadius)).Center().
-			TextColor(pal.textMuted).Label(label).Cursor(ui.CursorPointer)
-		if b.Pressed() {
-			b.Background(pal.rowHover.Alpha(0.12))
-		} else if b.Hovered() {
-			b.Background(pal.rowHover).TextColor(pal.text)
-		}
-		b.Children(func() { ui.Icon(c, svg).Size(px(controlIcon), px(controlIcon)) })
-		return b
+	if w != nil { // not a nil *mygo.Window in the interface
+		b.Window = w
 	}
-	ui.Row(c.Key("window-controls")).Gap(px(controlGap)).AlignItems(ui.Center).Shrink(0).Margin(0, 0, 0, 6).Children(func() {
-		above := w.IsAlwaysOnTop()
-		label := "Tieni sopra le altre finestre"
-		if above {
-			label = "Non tenere sopra"
+	// The main window's application menu button ("N" in KWin's layout)
+	// opens the app's menu: KDE's own where Plasma shows it, else MyGO's.
+	if w != nil && w == a.win && a.menu != nil {
+		b.AppMenu = a.menu
+		if a.exported != nil {
+			b.KDEMenu = a.exported
 		}
-		k := control("keep-above", label, keepAboveIcon).Tooltip(label)
-		if above {
-			k.TextColor(pal.accent)
-		}
-		if k.Clicked() {
-			// Where GTK cannot keep the window above, KWin does it, and the
-			// window's setting only records it, for the button to show.
-			toggleKeepAbove()
-			w.SetAlwaysOnTop(!above)
-		}
+	}
+	return b
+}
 
-		if b := control("minimize", "Riduci a icona", minimizeIcon).Tooltip("Riduci a icona"); b.Clicked() {
-			w.Minimize()
-		}
-
-		maximized := w.IsMaximized()
-		label, svg := "Massimizza", maximizeIcon
-		if maximized {
-			label, svg = "Ripristina", restoreIcon
-		}
-		if m := control("maximize", label, svg).MaximizeButton(); m.Clicked() {
-			if maximized {
-				w.Unmaximize()
-			} else {
-				w.Maximize()
+// watchKDE redraws the windows when the KDE settings the buttons follow
+// change, as when their layout is changed in System Settings.
+func (a *App) watchKDE() {
+	kde.Watch(context.Background(), func(kde.Settings) {
+		mygo.RunOnMain(func() {
+			for _, w := range []*mygo.Window{a.win, a.setWin} {
+				if w != nil {
+					w.Invalidate()
+				}
 			}
-		}
-
-		b := ui.ButtonBase(c.Key("close-window")).Size(px(controlW), controlHeight(scale)).Radius(px(controlRadius)).Center().
-			TextColor(pal.textMuted).Label("Chiudi").Tooltip("Chiudi")
-		if b.Hovered() || b.Pressed() {
-			b.Background(pal.danger).TextColor(ui.RGB(255, 255, 255))
-		}
-		b.Children(func() { ui.Icon(c, closeIcon).Size(px(controlIcon), px(controlIcon)) })
-		if b.Clicked() {
-			w.Close()
-		}
+		})
 	})
 }
 

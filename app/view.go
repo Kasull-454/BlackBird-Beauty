@@ -12,6 +12,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/Kasull-454/libchiyuki/kde"
+
 	"blackbird/internal/pack"
 )
 
@@ -36,6 +38,7 @@ func (a *App) back() ui.Color {
 func (a *App) view(c *ui.Context) {
 	pal := paletteFor(c)
 	c.SetTheme(themed(c, pal))
+	a.syncMenu()
 	if a.toast != "" {
 		c.Toast(a.toast)
 		a.toast = ""
@@ -72,7 +75,14 @@ func windowBody(c *ui.Context, pal *palette, rounded bool) ui.Element {
 }
 
 func (a *App) header(c *ui.Context, pal *palette) {
-	ui.Row(c).Height(headerH).Shrink(0).AlignItems(ui.Center).Padding(0, headerEnd(a.controlScale()), 0, headerLead).Gap(10).DragWindow().Children(func() {
+	bar := a.bar(pal, a.win)
+	head := ui.Row(c).Height(headerH).Shrink(0).AlignItems(ui.Center).Padding(0, bar.RightPad(10), 0, bar.LeftPad(headerLead)).Gap(10).DragWindow()
+	// A right click on the header opens KWin's window menu, as on a title bar.
+	if head.RightClicked() && kde.IsPlasma() {
+		go kde.InvokeKWin(kde.ActionWindowMenu)
+	}
+	head.Children(func() {
+		bar.Left(c)
 		ui.Icon(c, birdIcon).Size(18, 18).TextColor(pal.accent).Shrink(0)
 		ui.Text(c, "BlackBird Beauty").FontSize(14).FontWeight(650).TextColor(pal.text).SingleLine().Shrink(0)
 		ui.Text(c, "Combina pacchetti icone").FontSize(12).TextColor(pal.textMuted).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
@@ -95,7 +105,7 @@ func (a *App) header(c *ui.Context, pal *palette) {
 		if quietIconButton(c, "settings", settingsIcon, "Impostazioni", pal).Tooltip("Impostazioni").Clicked() {
 			a.openSettings()
 		}
-		windowControls(c, pal, a.win, a.controlScale())
+		bar.Right(c)
 	})
 }
 
@@ -110,7 +120,7 @@ func (a *App) variantSwitch(c *ui.Context, pal *palette) {
 			if i == v {
 				face(s, pal, pal.control).TextColor(pal.text)
 			}
-			s.Children(func() { ui.Icon(c, ic).Size(15, 15) })
+			s.Children(func() { ui.Icon(c, themeIcon(ic, 16)).Size(15, 15) })
 		}
 	})
 	if dark := v == 1; dark != a.st.Dark {
@@ -529,7 +539,7 @@ func (a *App) addButton(c *ui.Context, pal *palette, ctx string, keys []string, 
 		}
 	}
 	b.Children(func() {
-		ui.Icon(c, plusIcon).Size(12, 12)
+		ui.Icon(c, themeIcon(plusIcon, 16)).Size(12, 12)
 		ui.Text(c, "Aggiungi").FontSize(12)
 	})
 	open := a.addOpen == ctx
@@ -659,7 +669,7 @@ func (a *App) alternatives(c *ui.Context, pal *palette, p *pack.Pick) {
 // outFolder is where the packs are written, at the panel's foot.
 func (a *App) outFolder(c *ui.Context, pal *palette) {
 	ui.Row(c).Shrink(0).Height(44).Padding(0, 12, 0, 16).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Icon(c, folderIcon).Size(15, 15).TextColor(pal.textMuted).Shrink(0)
+		ui.Icon(c, themeIcon(folderIcon, 16)).Size(15, 15).TextColor(pal.textMuted).Shrink(0)
 		p := homeShort(a.st.OutDir)
 		ui.Text(c, p).FontSize(12).TextColor(pal.textMuted).SingleLine().Ellipsis("…").Grow(1).MinWidth(0).Tooltip(p)
 		if quietIconButton(c, "change-out", pencilIcon, "Cambia cartella", pal).Tooltip("Cambia la cartella dei pacchetti").Clicked() {

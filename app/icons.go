@@ -1,6 +1,10 @@
 package main
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/controls"
+)
 
 // icon draws one of SiC-tty's line icons, on 16.
 func icon(shapes string) *ui.SVG {
@@ -8,27 +12,23 @@ func icon(shapes string) *ui.SVG {
 }
 
 var (
-	plusIcon      = icon(`<path d="M8 3v10M3 8h10"/>`)
-	closeIcon     = icon(`<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>`)
-	keepAboveIcon = icon(`<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/>`)
-	minimizeIcon  = icon(`<path d="M3.5 8h9"/>`)
-	maximizeIcon  = icon(`<rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/>`)
-	restoreIcon   = icon(`<rect x="3.5" y="5.5" width="7" height="7" rx="1.2"/><path d="M5.5 3.5h5.5a1.5 1.5 0 0 1 1.5 1.5v5.5"/>`)
-	warningIcon   = icon(`<path d="M8 2.1l6 10.9H2z"/><path d="M8 6.1v3.2M8 11.2v.1"/>`)
-	retryIcon     = icon(`<path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.8v3.4h-3.4"/>`)
-	folderIcon    = icon(`<path d="M1.9 4.3a1.4 1.4 0 0 1 1.4-1.4h2.6l1.4 1.6h5.4a1.4 1.4 0 0 1 1.4 1.4v5.8a1.4 1.4 0 0 1-1.4 1.4H3.3a1.4 1.4 0 0 1-1.4-1.4z"/>`)
-	checkIcon     = icon(`<path d="M3.3 8.2l3 3 6.4-6.6"/>`)
-	sunIcon       = icon(`<circle cx="8" cy="8" r="3.1"/><path d="M8 1.4v1.6M8 13v1.6M1.4 8h1.6M13 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1"/>`)
-	moonIcon      = icon(`<path d="M13.2 9.8A5.7 5.7 0 0 1 6.2 2.8a5.7 5.7 0 1 0 7 7z"/>`)
-	upIcon        = icon(`<path d="M4 10l4-4 4 4"/>`)
-	downIcon      = icon(`<path d="M4 6l4 4 4-4"/>`)
-	birdIcon      = icon(`<path d="M2.2 10.8c2.6.4 4.6-.4 5.8-2.4.9-1.5 2-2.6 3.6-2.9l1.9-.3-1.3-1.1c-.6-.5-1.5-.6-2.2-.2-1.3.7-2.3 2-3.2 3.3-.9 1.3-2.4 2.3-4.6 3.6z"/><path d="M8 8.4l1.6 4.2M5.9 10.3l.6 2.6"/><circle cx="11.6" cy="4.6" r=".5" fill="currentColor"/>`)
-	gemIcon       = icon(`<path d="M5 2.2h6l3 3v5.6l-3 3H5l-3-3V5.2z"/><path d="M6 5h4l1.6 1.6v2.8L10 11H6L4.4 9.4V6.6z"/>`)
-	pencilIcon    = icon(`<path d="M3 13l.4-2.7L10.9 2.8a1.3 1.3 0 0 1 1.9 0l.4.4a1.3 1.3 0 0 1 0 1.9L5.7 12.6z"/>`)
-	paletteIcon   = icon(`<path d="M8 1.9a6.1 6.1 0 0 0 0 12.2c.9 0 1.3-.6 1.1-1.3-.3-.9.3-1.8 1.3-1.8h1.4a2.4 2.4 0 0 0 2.4-2.4A6.4 6.4 0 0 0 8 1.9z"/><circle cx="5" cy="7" r=".8" fill="currentColor"/><circle cx="7.6" cy="4.8" r=".8" fill="currentColor"/><circle cx="10.6" cy="5.6" r=".8" fill="currentColor"/>`)
-	sparkleIcon   = icon(`<path d="M8 1.8l1.7 4.5 4.5 1.7-4.5 1.7L8 14.2 6.3 9.7 1.8 8l4.5-1.7z"/>`)
-	settingsIcon  = icon(`<path d="M2.5 4.5h6.2M12.2 4.5h1.3M2.5 11.5h1.3M7.3 11.5h6.2"/><circle cx="10.5" cy="4.5" r="1.7"/><circle cx="5.5" cy="11.5" r="1.7"/>`)
-	exportIcon    = icon(`<path d="M8 10.2V2.6M5 5.4l3-3 3 3"/><path d="M3 9.4v2.8a1.4 1.4 0 0 0 1.4 1.4h7.2a1.4 1.4 0 0 0 1.4-1.4V9.4"/>`)
+	plusIcon     = icon(`<path d="M8 3v10M3 8h10"/>`)
+	closeIcon    = icon(`<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>`)
+	warningIcon  = icon(`<path d="M8 2.1l6 10.9H2z"/><path d="M8 6.1v3.2M8 11.2v.1"/>`)
+	retryIcon    = icon(`<path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.8v3.4h-3.4"/>`)
+	folderIcon   = icon(`<path d="M1.9 4.3a1.4 1.4 0 0 1 1.4-1.4h2.6l1.4 1.6h5.4a1.4 1.4 0 0 1 1.4 1.4v5.8a1.4 1.4 0 0 1-1.4 1.4H3.3a1.4 1.4 0 0 1-1.4-1.4z"/>`)
+	checkIcon    = icon(`<path d="M3.3 8.2l3 3 6.4-6.6"/>`)
+	sunIcon      = icon(`<circle cx="8" cy="8" r="3.1"/><path d="M8 1.4v1.6M8 13v1.6M1.4 8h1.6M13 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1"/>`)
+	moonIcon     = icon(`<path d="M13.2 9.8A5.7 5.7 0 0 1 6.2 2.8a5.7 5.7 0 1 0 7 7z"/>`)
+	upIcon       = icon(`<path d="M4 10l4-4 4 4"/>`)
+	downIcon     = icon(`<path d="M4 6l4 4 4-4"/>`)
+	birdIcon     = icon(`<path d="M2.2 10.8c2.6.4 4.6-.4 5.8-2.4.9-1.5 2-2.6 3.6-2.9l1.9-.3-1.3-1.1c-.6-.5-1.5-.6-2.2-.2-1.3.7-2.3 2-3.2 3.3-.9 1.3-2.4 2.3-4.6 3.6z"/><path d="M8 8.4l1.6 4.2M5.9 10.3l.6 2.6"/><circle cx="11.6" cy="4.6" r=".5" fill="currentColor"/>`)
+	gemIcon      = icon(`<path d="M5 2.2h6l3 3v5.6l-3 3H5l-3-3V5.2z"/><path d="M6 5h4l1.6 1.6v2.8L10 11H6L4.4 9.4V6.6z"/>`)
+	pencilIcon   = icon(`<path d="M3 13l.4-2.7L10.9 2.8a1.3 1.3 0 0 1 1.9 0l.4.4a1.3 1.3 0 0 1 0 1.9L5.7 12.6z"/>`)
+	paletteIcon  = icon(`<path d="M8 1.9a6.1 6.1 0 0 0 0 12.2c.9 0 1.3-.6 1.1-1.3-.3-.9.3-1.8 1.3-1.8h1.4a2.4 2.4 0 0 0 2.4-2.4A6.4 6.4 0 0 0 8 1.9z"/><circle cx="5" cy="7" r=".8" fill="currentColor"/><circle cx="7.6" cy="4.8" r=".8" fill="currentColor"/><circle cx="10.6" cy="5.6" r=".8" fill="currentColor"/>`)
+	sparkleIcon  = icon(`<path d="M8 1.8l1.7 4.5 4.5 1.7-4.5 1.7L8 14.2 6.3 9.7 1.8 8l4.5-1.7z"/>`)
+	settingsIcon = icon(`<path d="M2.5 4.5h6.2M12.2 4.5h1.3M2.5 11.5h1.3M7.3 11.5h6.2"/><circle cx="10.5" cy="4.5" r="1.7"/><circle cx="5.5" cy="11.5" r="1.7"/>`)
+	exportIcon   = icon(`<path d="M8 10.2V2.6M5 5.4l3-3 3 3"/><path d="M3 9.4v2.8a1.4 1.4 0 0 0 1.4 1.4h7.2a1.4 1.4 0 0 0 1.4-1.4V9.4"/>`)
 )
 
 // glyph draws one of SiC-tty's filled icons, on 56.
@@ -41,3 +41,40 @@ var (
 	paintbrushIcon = glyph("M10.382 24.678c-1.963 1.918-1.85 4.475.25 6.552l4.475 4.52c-2.328 1.484-6.825 3.31-8.971 5.457c-3.356 3.356-3.333 7.876.09 11.323c3.448 3.424 7.968 3.47 11.324.114c2.169-2.169 3.972-6.666 5.456-8.972l4.566 4.498c2.078 2.054 4.612 2.168 6.552.228l2.443-2.511c1.552-1.598 1.803-3.562.685-5.365c1.004-.251 1.94-.822 2.67-1.575l10.616-10.662c2.534-2.51 2.466-5.501-.16-8.127L32.002 1.781C30.357.16 28.121 0 26.591 1.53c-.685.684-1.21 1.666-1.484 2.99c-1.233 5.662-3.722 10.935-6.644 14.657c-.502.662-.844 1.3-1.004 1.963c-1.575-.64-3.22-.297-4.589 1.05Zm26.345 12.374c-.96.936-1.85.867-2.808-.114h-.023L21.614 24.655l.023-.022c-.89-.868-1.302-1.827-.023-3.676c2.648-3.812 5.273-9.04 6.826-14.862c.091-.273.205-.502.41-.707c.366-.388.868-.503 1.37.022l11.095 11.073c-.593 3.812-3.63 7.602-5.958 9.93c-.228.229-.525.548-.16.914c1.142 1.141 7.99-3.767 10.776-6.164l1.62 1.598c1.096 1.096 1.119 2.283.137 3.264ZM13.464 26.847l1.575-1.552c.708-.685 1.644-.708 2.374.045L33.44 41.39c.708.753.73 1.62.023 2.328l-1.507 1.575c-.73.73-1.643.708-2.374-.045l-5.753-5.73c-.799-.822-1.712-.503-2.534.57c-1.666 2.374-4.474 8.356-6.14 10c-1.964 1.917-4.567 1.962-6.507.022s-1.918-4.566.023-6.506c1.643-1.644 7.624-4.475 10.022-6.141c1.05-.822 1.392-1.735.547-2.534l-5.73-5.708c-.73-.707-.753-1.666-.045-2.374m-3.288 21.756c.754.73 1.85.73 2.58 0c.73-.776.708-1.849 0-2.58c-.753-.73-1.872-.753-2.58 0c-.684.777-.73 1.827 0 2.58")
 	infoIcon       = icon(`<circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.9v.1"/>`)
 )
+
+// themeNames are the icon theme's names for the interface's icons, as KDE
+// apps take them: the symbolic one first. The bird and the gem, BlackBird
+// Beauty's own, have none.
+var themeNames = map[*ui.SVG][]string{
+	plusIcon:       {"list-add-symbolic", "list-add"},
+	closeIcon:      {"window-close-symbolic", "window-close"},
+	warningIcon:    {"dialog-warning-symbolic", "dialog-warning"},
+	retryIcon:      {"view-refresh-symbolic", "view-refresh"},
+	folderIcon:     {"folder-symbolic", "folder"},
+	checkIcon:      {"object-select-symbolic", "dialog-ok"},
+	sunIcon:        {"weather-clear-symbolic", "weather-clear"},
+	moonIcon:       {"weather-clear-night-symbolic", "weather-clear-night"},
+	upIcon:         {"go-up-symbolic", "go-up"},
+	downIcon:       {"go-down-symbolic", "go-down"},
+	pencilIcon:     {"document-edit-symbolic", "document-edit"},
+	paletteIcon:    {"color-management-symbolic", "color-management"},
+	settingsIcon:   {"configure-symbolic", "configure", "preferences-system-symbolic"},
+	exportIcon:     {"document-export-symbolic", "document-export"},
+	gearIcon:       {"configure-symbolic", "configure", "preferences-system-symbolic"},
+	paintbrushIcon: {"preferences-desktop-theme-global-symbolic", "preferences-desktop-theme-global", "preferences-desktop-theme"},
+	infoIcon:       {"help-about-symbolic", "help-about"},
+}
+
+// themeIcon is the icon theme's version of an interface icon at size pixels,
+// drawn in the text's color like the Chiyuki one; the Chiyuki icon where
+// the theme has none MyGO can draw.
+func themeIcon(own *ui.SVG, size int) *ui.SVG {
+	names := themeNames[own]
+	if names == nil {
+		return own
+	}
+	if svg := controls.ThemeIcon(size, names...); svg != nil {
+		return svg
+	}
+	return own
+}

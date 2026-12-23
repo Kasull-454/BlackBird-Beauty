@@ -12,6 +12,9 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/controls"
+	"github.com/Kasull-454/libchiyuki/kde"
 )
 
 // The settings window, as SiC-tty's: its pages on the left, each in a
@@ -99,10 +102,16 @@ func (a *App) settingsView(c *ui.Context) {
 				card := paned(ui.Column(c).Grow(1).MinHeight(0).Radius(cardRadius).Background(pal.card), pal).Clip()
 				card.Children(func() {
 					page := a.currentSettingsPage()
-					ui.Row(c).Height(headerH).Shrink(0).AlignItems(ui.Center).Padding(0, headerEnd(a.controlScale()), 0, 24).DragWindow().Children(func() {
+					bar := a.bar(pal, a.setWin)
+					head := ui.Row(c).Height(headerH).Shrink(0).AlignItems(ui.Center).Padding(0, bar.RightPad(10), 0, bar.LeftPad(24)).DragWindow()
+					if head.RightClicked() && kde.IsPlasma() {
+						go kde.InvokeKWin(kde.ActionWindowMenu)
+					}
+					head.Children(func() {
+						bar.Left(c)
 						ui.Text(c, page.title).FontSize(15).FontWeight(650).TextColor(pal.text)
 						ui.Spacer(c)
-						windowControls(c, pal, a.setWin, a.controlScale())
+						bar.Right(c)
 					})
 					ui.Scroll(c.Key("page-"+page.id)).Grow(1).MinHeight(0).Padding(16, 24, 28, 24).
 						TrackScroll(a.scrollOf(page.id)).Children(func() {
@@ -152,7 +161,7 @@ func (a *App) settingsNav(c *ui.Context, pal *palette, p settingsPage) {
 		a.setPage = p.id
 	}
 	item.Children(func() {
-		ic := ui.Icon(c, p.icon).Size(15, 15).TextColor(pal.textMuted)
+		ic := ui.Icon(c, themeIcon(p.icon, 16)).Size(15, 15).TextColor(pal.textMuted)
 		if sel {
 			ic.TextColor(pal.accent)
 		}
@@ -288,7 +297,7 @@ func (a *App) appearancePage(c *ui.Context, pal *palette) {
 	if ownControls {
 		settingsGroup(c, pal, "Finestra", "", func() {
 			settingRow(c, pal, "Pulsanti della finestra", "S 80%, M 100%, L 125%, XL 150%", func() {
-				if _, ok := controlScales[a.st.WindowButtons]; !ok {
+				if _, ok := controls.Scales[a.st.WindowButtons]; !ok {
 					a.st.WindowButtons = "m"
 				}
 				if segmented(c, "window-buttons", &a.st.WindowButtons,

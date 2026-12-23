@@ -192,6 +192,6 @@ func quietIconButton(c *ui.Context, key string, svg *ui.SVG, label string, pal *
 		b.Background(pal.rowHover)
 		b.TextColor(pal.text)
 	}
-	b.Children(func() { ui.Icon(c, svg).Size(16, 16) })
+	b.Children(func() { ui.Icon(c, themeIcon(svg, 16)).Size(16, 16) })
 	return b
 }

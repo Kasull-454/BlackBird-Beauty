@@ -33,6 +33,8 @@ func main() {
 		a.square = a.win.IsMaximized() || a.win.IsFullScreen()
 		trackSquare(a.win, &a.square)
 		a.win.SetVibrancy(mygo.VibrancySidebar)
+		a.setMenu()
+		a.watchKDE()
 		a.scan()
 	})
 	mygo.App.OnSecondInstance(func([]string, string) {

@@ -28,6 +28,8 @@ Requires:       libharfbuzz.so.0()(64bit)
 Requires:       libfontconfig.so.1()(64bit)
 Requires:       libepoxy.so.0()(64bit)
 Requires:       libEGL.so.1()(64bit)
+# the menu in Plasma's Global Menu, on Wayland (libchiyuki's appmenu)
+Requires:       libwayland-client.so.0()(64bit)
 Requires:       hicolor-icon-theme
 # "Scarica set", reading the colour scheme, making the pack the system's theme
 Recommends:     knewstuff

@@ -7,8 +7,11 @@ package main
 import (
 	"math"
 	"runtime"
+	"sync"
 
 	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/kde"
 )
 
 type palette struct {
@@ -39,18 +42,42 @@ const (
 
 var washLight = []string{"#e7e4f2", "#f2e8f2", "#f7ede9", "#f6eee4"}
 
-var looks = [2]*look{buildLook(false), buildLook(true)}
+// looks are the two appearances with the accent they were built with:
+// Plasma's where it has one, else Chiyuki's pink. They are built again when
+// Plasma's accent changes.
+var looks struct {
+	sync.Mutex
+	accent    kde.RGB
+	hasAccent bool
+	built     bool
+	l         [2]*look
+}
 
 func lookFor(c *ui.Context) *look {
-	if c.Theme().Dark {
-		return looks[1]
+	s := kde.Current()
+	has := s.Plasma && s.HasAccent
+	looks.Lock()
+	defer looks.Unlock()
+	if !looks.built || has != looks.hasAccent || (has && s.Accent != looks.accent) {
+		var acc *ui.Color
+		if has {
+			a := ui.RGB(s.Accent.R, s.Accent.G, s.Accent.B)
+			acc = &a
+		}
+		looks.l = [2]*look{buildLook(false, acc), buildLook(true, acc)}
+		looks.accent, looks.hasAccent, looks.built = s.Accent, has, true
 	}
-	return looks[0]
+	if c.Theme().Dark {
+		return looks.l[1]
+	}
+	return looks.l[0]
 }
 
 func paletteFor(c *ui.Context) *palette { return lookFor(c).pal }
 
-func buildLook(dark bool) *look {
+// buildLook builds an appearance; plasma is Plasma's accent, nil for
+// Chiyuki's pink.
+func buildLook(dark bool, plasma *ui.Color) *look {
 	tint := func(l, c float32) ui.Color { return ui.Oklch(l, c*themeTint, themeHue) }
 	white := ui.Hex("#ffffff")
 	var p palette
@@ -87,6 +114,16 @@ func buildLook(dark bool) *look {
 	}
 	p.card = bg
 	p.text, p.textMuted, p.textFaint = fg, fg.Mix(bg, 0.38), fg.Mix(bg, 0.56)
+	if plasma != nil {
+		// Plasma's hue and chroma at Chiyuki's lightness, so that the text
+		// on the accent reads the same whatever the accent's lightness.
+		_, ch, h := oklch(*plasma)
+		l := float32(0.56)
+		if dark {
+			l = 0.75
+		}
+		accent = ui.Oklch(l, min(ch, 0.16), h)
+	}
 	p.accent = accent
 	l := &look{pal: &p}
 	if dark {
@@ -95,6 +132,9 @@ func buildLook(dark bool) *look {
 	} else {
 		l.base = ui.LinearGradient{Angle: 180, Oklab: true, Stops: lightWash(washLight)}
 		l.glow = glowOf(ui.RGBA(245, 219, 229, 0.62))
+		if plasma != nil {
+			l.glow = glowOf(accent.Mix(white, 0.82).Alpha(0.62))
+		}
 	}
 	return l
 }

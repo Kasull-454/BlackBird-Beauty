@@ -25,6 +25,13 @@ ne crea uno nuovo, **BlackBird**, in versione chiara e scura.
   - Ogni pacchetto ha un `CREDITS.md` con i set usati e le loro licenze.
   - Non scrive mai sopra una cartella che non ha creato lui.
 - **Scarica set** apre la finestra di KDE per installarne altri.
+- **Integrata in KDE Plasma** con [libchiyuki](https://github.com/Kasull-454/libchiyuki):
+  - pulsanti della finestra nell'ordine e sui lati scelti in Impostazioni di sistema, con le icone
+    del tema;
+  - menu dell'app (File, Visualizza, Pacchetto, Aiuto) nel Menu globale di Plasma e nel pulsante
+    "menu dell'applicazione" della barra, con le scorciatoie;
+  - clic destro sull'intestazione: il menu della finestra di KWin;
+  - colore d'accento e icone dell'interfaccia presi da Plasma e dal tema di icone attivo.
 - Dalle impostazioni attivi BlackBird come tema di icone del sistema.
 
 ## Sui temi combinati
@@ -51,7 +58,8 @@ cd app
 go tool mygo build && sh build/linux-amd64/install.sh && sh packaging/install-launcher.sh
 ```
 
-Serve GTK 3 a runtime. Alcune funzioni usano strumenti di Plasma 6 (`knewstuff-dialog6`,
+Serve la cartella di [libchiyuki](https://github.com/Kasull-454/libchiyuki) accanto a questa
+(`../libchiyuki`), come dice il `replace` in `app/go.mod`. Serve GTK 3 a runtime. Alcune funzioni usano strumenti di Plasma 6 (`knewstuff-dialog6`,
 `plasma-changeicons`): senza Plasma l'app funziona, ma quelle voci no.
 
 ## Struttura

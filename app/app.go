@@ -13,6 +13,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/Kasull-454/libchiyuki/appmenu"
+
 	"blackbird/internal/pack"
 )
 
@@ -67,6 +69,10 @@ type App struct {
 	done       atomic.Int32
 	total      atomic.Int32
 	genStep    string
+
+	// menu is the app's menu, exported its copy in Plasma's Global Menu.
+	menu     *mygo.Menu
+	exported *appmenu.Menu
 
 	// post, in tests, takes what update runs on the main thread
 	post func(func())
