@@ -50,7 +50,7 @@ func (a *App) view(c *ui.Context) {
 			if a.loading || a.res[0] == nil {
 				ui.Column(c).Grow(1).Center().Gap(10).Children(func() {
 					ui.Spinner(c).Size(18, 18)
-					ui.Text(c, "Leggo i set di icone installati…").FontSize(13).TextColor(pal.textMuted)
+					ui.Text(c, "Leggo i set di icone installati…").FontSize(13).TextColor(pal.TextMuted)
 				})
 				return
 			}
@@ -64,12 +64,12 @@ func (a *App) view(c *ui.Context) {
 // windowBody fills the window with the card's color, rounded as SiC-tty's
 // where the view draws the window's shape.
 func windowBody(c *ui.Context, pal *palette, rounded bool) ui.Element {
-	win := ui.Column(c).Fill().Background(pal.card)
+	win := ui.Column(c).Fill().Background(pal.Card)
 	if roundsWindows() && rounded {
 		c.Root().Background(ui.Transparent)
 		win.Radius(cardRadius).Clip()
 	} else {
-		c.Root().Background(pal.card)
+		c.Root().Background(pal.Card)
 	}
 	return win
 }
@@ -83,9 +83,9 @@ func (a *App) header(c *ui.Context, pal *palette) {
 	}
 	head.Children(func() {
 		bar.Left(c)
-		ui.Icon(c, birdIcon).Size(18, 18).TextColor(pal.accent).Shrink(0)
-		ui.Text(c, "BlackBird Beauty").FontSize(14).FontWeight(650).TextColor(pal.text).SingleLine().Shrink(0)
-		ui.Text(c, "Combina pacchetti icone").FontSize(12).TextColor(pal.textMuted).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
+		ui.Icon(c, birdIcon).Size(18, 18).TextColor(pal.Accent).Shrink(0)
+		ui.Text(c, "BlackBird Beauty").FontSize(14).FontWeight(650).TextColor(pal.Text).SingleLine().Shrink(0)
+		ui.Text(c, "Combina pacchetti icone").FontSize(12).TextColor(pal.TextMuted).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
 		ui.Spacer(c)
 		ui.SearchField(c, &a.query).Placeholder("Cerca un'icona").Width(200).Shrink(1).MinWidth(120)
 		a.variantSwitch(c, pal)
@@ -113,12 +113,12 @@ func (a *App) header(c *ui.Context, pal *palette) {
 func (a *App) variantSwitch(c *ui.Context, pal *palette) {
 	v := a.variant()
 	seg := ui.SegmentedBase(c, &v, 2)
-	seg.Track.Padding(2).Radius(8).Background(pal.chip).Shrink(0).Children(func() {
+	seg.Track.Padding(2).Radius(8).Background(pal.Chip).Shrink(0).Children(func() {
 		for i, ic := range []*ui.SVG{sunIcon, moonIcon} {
 			s := seg.Segment(i).Size(30, 24).Radius(6).Center().Label([]string{"Pacchetto chiaro", "Pacchetto scuro"}[i]).
-				Tooltip([]string{"Il pacchetto chiaro", "Il pacchetto scuro"}[i]).TextColor(pal.textMuted).Cursor(ui.CursorPointer)
+				Tooltip([]string{"Il pacchetto chiaro", "Il pacchetto scuro"}[i]).TextColor(pal.TextMuted).Cursor(ui.CursorPointer)
 			if i == v {
-				face(s, pal, pal.control).TextColor(pal.text)
+				face(s, pal, pal.Control).TextColor(pal.Text)
 			}
 			s.Children(func() { ui.Icon(c, themeIcon(ic, 16)).Size(15, 15) })
 		}
@@ -132,10 +132,10 @@ func (a *App) variantSwitch(c *ui.Context, pal *palette) {
 // recipePane is the pack and its contexts, to show one.
 func (a *App) recipePane(c *ui.Context, pal *palette) {
 	ui.Scroll(c.Key("recipe")).Width(recipeW).Shrink(0).AlignSelf(ui.Stretch).Padding(4, 10, 12, 14).Children(func() {
-		ui.Text(c, "Pacchetto").FontSize(12).FontWeight(600).TextColor(pal.textMuted).Margin(4, 0, 6, 4)
-		ui.Text(c, a.st.Recipe.PackName(false)+" · "+a.st.Recipe.PackName(true)).FontSize(14).FontWeight(600).TextColor(pal.text).Margin(0, 0, 0, 4)
+		ui.Text(c, "Pacchetto").FontSize(12).FontWeight(600).TextColor(pal.TextMuted).Margin(4, 0, 6, 4)
+		ui.Text(c, a.st.Recipe.PackName(false)+" · "+a.st.Recipe.PackName(true)).FontSize(14).FontWeight(600).TextColor(pal.Text).Margin(0, 0, 0, 4)
 
-		ui.Text(c, "Contesti").FontSize(12).FontWeight(600).TextColor(pal.textMuted).Margin(16, 0, 6, 4)
+		ui.Text(c, "Contesti").FontSize(12).FontWeight(600).TextColor(pal.TextMuted).Margin(16, 0, 6, 4)
 		res := a.res[a.variant()]
 		for _, ctx := range pack.Contexts {
 			a.ctxRow(c, pal, ctx, res)
@@ -149,10 +149,10 @@ func (a *App) ctxRow(c *ui.Context, pal *palette, ctx string, res *pack.Resoluti
 	bg := ui.Transparent
 	switch {
 	case sel:
-		bg = pal.rowSelected
+		bg = pal.RowSelected
 		chosen(row, pal)
 	case row.Hovered():
-		bg = pal.rowHover
+		bg = pal.RowHover
 	}
 	row.Background(row.AnimateColor("bg", bg, ui.Animation{Duration: 110 * time.Millisecond}))
 	if (row.Pressed() || row.Clicked()) && !sel {
@@ -160,8 +160,8 @@ func (a *App) ctxRow(c *ui.Context, pal *palette, ctx string, res *pack.Resoluti
 	}
 	row.Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, pack.ContextLabel(ctx)).FontSize(13.5).FontWeight(550).TextColor(pal.text).Grow(1)
-			ui.Text(c, itoa(len(res.Picks[ctx]))).FontSize(11.5).FontFeatures("tnum").TextColor(pal.textFaint)
+			ui.Text(c, pack.ContextLabel(ctx)).FontSize(13.5).FontWeight(550).TextColor(pal.Text).Grow(1)
+			ui.Text(c, itoa(len(res.Picks[ctx]))).FontSize(11.5).FontFeatures("tnum").TextColor(pal.TextFaint)
 		})
 		var parts []string
 		for _, k := range a.ctxSets(ctx) {
@@ -171,7 +171,7 @@ func (a *App) ctxRow(c *ui.Context, pal *palette, ctx string, res *pack.Resoluti
 		if len(parts) > 0 {
 			s = strings.Join(parts, " → ")
 		}
-		ui.Text(c, s).FontSize(12).TextColor(pal.textMuted).SingleLine().Ellipsis("…")
+		ui.Text(c, s).FontSize(12).TextColor(pal.TextMuted).SingleLine().Ellipsis("…")
 	})
 }
 
@@ -241,7 +241,7 @@ func (a *App) filters(c *ui.Context, pal *palette) {
 	ui.Row(c).Shrink(0).Padding(10, 12, 4, 12).Gap(10).AlignItems(ui.Center).Children(func() {
 		segmented(c, "filter", &a.filter, ids, labels)
 		ui.Spacer(c)
-		ui.Text(c, itoa(len(a.visible()))+" icone").FontSize(12).FontFeatures("tnum").TextColor(pal.textMuted)
+		ui.Text(c, itoa(len(a.visible()))+" icone").FontSize(12).FontFeatures("tnum").TextColor(pal.TextMuted)
 	})
 }
 
@@ -286,7 +286,7 @@ func (a *App) tile(c *ui.Context, pal *palette, p *pack.Pick) {
 		AlignItems(ui.Center).Label(p.Name).Tooltip(p.Name + " · " + p.Theme.Name).Cursor(ui.CursorPointer)
 	switch {
 	case sel:
-		t.Background(fg.Alpha(0.12)).Border(1.5, pal.accent)
+		t.Background(fg.Alpha(0.12)).Border(1.5, pal.Accent)
 	case t.Hovered():
 		t.Background(fg.Alpha(0.06))
 	}
@@ -295,7 +295,7 @@ func (a *App) tile(c *ui.Context, pal *palette, p *pack.Pick) {
 	}
 	t.Children(func() {
 		if p.Chosen {
-			ui.Box(c).Absolute().Top(6).Right(6).Size(8, 8).Radius(4).Background(pal.accent).Label("Scelta a mano")
+			ui.Box(c).Absolute().Top(6).Right(6).Size(8, 8).Radius(4).Background(pal.Accent).Label("Scelta a mano")
 		}
 		a.preview(c, p, 48)
 		ui.Text(c, p.Name).FontSize(11).TextColor(fg.Alpha(0.85)).SingleLine().Ellipsis("…").MaxWidth(92)
@@ -413,24 +413,24 @@ func readPreview(path string) any {
 }
 
 func sectionLabel(c *ui.Context, pal *palette, s string) {
-	ui.Text(c, s).FontSize(12).FontWeight(600).TextColor(pal.textMuted).Margin(14, 0, 6, 2)
+	ui.Text(c, s).FontSize(12).FontWeight(600).TextColor(pal.TextMuted).Margin(14, 0, 6, 2)
 }
 
 func hint(c *ui.Context, pal *palette, s string) {
-	ui.Text(c, s).FontSize(12).TextColor(pal.textMuted).LineHeight(1.4).Margin(8, 2, 0, 2)
+	ui.Text(c, s).FontSize(12).TextColor(pal.TextMuted).LineHeight(1.4).Margin(8, 2, 0, 2)
 }
 
 // inspector lists the sets each context takes its icons from, in order:
 // the whole recipe at a glance.
 func (a *App) inspector(c *ui.Context, pal *palette) {
 	panel := ui.Column(c.Key("inspector")).Width(inspectorW).Shrink(0).AlignSelf(ui.Stretch).Margin(0, 8, 8, 0).Radius(cardRadius - 4).Clip()
-	panel.LinearGradient(lookFor(c).base)
+	panel.LinearGradient(lookFor(c).Base)
 	raised(panel, pal)
 	panel.Children(func() {
 		ui.Scroll(c.Key("inspector-scroll")).Grow(1).MinHeight(0).Padding(14, 14, 12, 14).Children(func() {
-			ui.Text(c, "Set per categoria").FontSize(15).FontWeight(650).TextColor(pal.text).Margin(4, 2, 2, 2)
+			ui.Text(c, "Set per categoria").FontSize(15).FontWeight(650).TextColor(pal.Text).Margin(4, 2, 2, 2)
 			ui.Text(c, "Ogni icona viene dal primo set che ce l'ha.").
-				FontSize(11.5).TextColor(pal.textMuted).Margin(0, 2, 10, 2)
+				FontSize(11.5).TextColor(pal.TextMuted).Margin(0, 2, 10, 2)
 			res := a.res[a.variant()]
 			ui.Column(c).Gap(2).Children(func() {
 				for _, ctx := range pack.Contexts {
@@ -439,27 +439,27 @@ func (a *App) inspector(c *ui.Context, pal *palette) {
 						Label("Mostra " + pack.ContextLabel(ctx)).Cursor(ui.CursorPointer)
 					switch {
 					case sel:
-						chosen(row.Background(pal.rowSelected), pal)
+						chosen(row.Background(pal.RowSelected), pal)
 					case row.Hovered():
-						row.Background(pal.rowHover)
+						row.Background(pal.RowHover)
 					}
 					if row.Clicked() && !sel {
 						a.ctx, a.sel, a.infoOpen = ctx, "", false
 					}
 					row.Children(func() {
 						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, pack.ContextLabel(ctx)).FontSize(13).FontWeight(600).TextColor(pal.text).Grow(1)
-							ui.Text(c, itoa(len(res.Picks[ctx]))).FontSize(11).FontFeatures("tnum").TextColor(pal.textFaint)
+							ui.Text(c, pack.ContextLabel(ctx)).FontSize(13).FontWeight(600).TextColor(pal.Text).Grow(1)
+							ui.Text(c, itoa(len(res.Picks[ctx]))).FontSize(11).FontFeatures("tnum").TextColor(pal.TextFaint)
 						})
 						keys := a.ctxSets(ctx)
 						if len(keys) == 0 {
-							ui.Text(c, "nessun set").FontSize(12).TextColor(pal.textFaint)
+							ui.Text(c, "nessun set").FontSize(12).TextColor(pal.TextFaint)
 						}
 						for i, k := range keys {
-							ui.Text(c, itoa(i+1)+". "+a.setName(k)).FontSize(12).TextColor(pal.textMuted).SingleLine().Ellipsis("…")
+							ui.Text(c, itoa(i+1)+". "+a.setName(k)).FontSize(12).TextColor(pal.TextMuted).SingleLine().Ellipsis("…")
 						}
 						if n := a.chosenIn(ctx); n > 0 {
-							ui.Text(c, itoa(n)+" scelte a mano").FontSize(11.5).TextColor(pal.accent)
+							ui.Text(c, itoa(n)+" scelte a mano").FontSize(11.5).TextColor(pal.Accent)
 						}
 					})
 				}
@@ -477,7 +477,7 @@ func (a *App) inspector(c *ui.Context, pal *palette) {
 func (a *App) ctxSection(c *ui.Context, pal *palette, ctx string) {
 	keys := a.ctxSets(ctx)
 	dark := a.variant() == 1
-	box := ui.Column(c.Key("sec-"+ctx)).Padding(8, 8, 8, 10).Gap(6).Radius(10).Background(pal.chip)
+	box := ui.Column(c.Key("sec-"+ctx)).Padding(8, 8, 8, 10).Gap(6).Radius(10).Background(pal.Chip)
 	box.Children(func() {
 		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 			head := ui.ButtonBase(c.Key("head-" + ctx)).Row().Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Justify(ui.Start).
@@ -486,27 +486,27 @@ func (a *App) ctxSection(c *ui.Context, pal *palette, ctx string) {
 				a.ctx, a.sel = ctx, ""
 			}
 			head.Children(func() {
-				ui.Text(c, pack.ContextLabel(ctx)).FontSize(13.5).FontWeight(600).TextColor(pal.text)
+				ui.Text(c, pack.ContextLabel(ctx)).FontSize(13.5).FontWeight(600).TextColor(pal.Text)
 				res := a.res[a.variant()]
-				ui.Text(c, itoa(len(res.Picks[ctx]))).FontSize(11).FontFeatures("tnum").TextColor(pal.textFaint)
+				ui.Text(c, itoa(len(res.Picks[ctx]))).FontSize(11).FontFeatures("tnum").TextColor(pal.TextFaint)
 			})
 			a.addButton(c, pal, ctx, keys, dark)
 		})
 		if len(keys) == 0 {
-			ui.Text(c, "Nessun set: aggiungine uno per prendere le icone di questa categoria.").FontSize(12).TextColor(pal.textMuted).Margin(0, 0, 0, 2)
+			ui.Text(c, "Nessun set: aggiungine uno per prendere le icone di questa categoria.").FontSize(12).TextColor(pal.TextMuted).Margin(0, 0, 0, 2)
 			return
 		}
 		for i, k := range keys {
-			ui.Row(c.Key("set-"+ctx+"-"+k)).Gap(4).AlignItems(ui.Center).Padding(3, 4, 3, 8).Radius(8).Background(pal.card.Alpha(0.55)).Children(func() {
-				ui.Text(c, itoa(i+1)+".").FontSize(12).FontFeatures("tnum").TextColor(pal.textFaint).Shrink(0)
+			ui.Row(c.Key("set-"+ctx+"-"+k)).Gap(4).AlignItems(ui.Center).Padding(3, 4, 3, 8).Radius(8).Background(pal.Card.Alpha(0.55)).Children(func() {
+				ui.Text(c, itoa(i+1)+".").FontSize(12).FontFeatures("tnum").TextColor(pal.TextFaint).Shrink(0)
 				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					ui.Text(c, a.setName(k)).FontSize(12.5).TextColor(pal.text).SingleLine().Ellipsis("…")
+					ui.Text(c, a.setName(k)).FontSize(12.5).TextColor(pal.Text).SingleLine().Ellipsis("…")
 					if s := a.byKey[k]; s != nil {
 						detail := s.Variant(dark).Dir + " · " + itoa(len(s.Variant(dark).Icons(ctx)))
 						if s.DarkOnly && !dark {
 							detail += " · solo scuro"
 						}
-						ui.Text(c, detail).FontSize(10.5).TextColor(pal.textFaint).SingleLine().Ellipsis("…")
+						ui.Text(c, detail).FontSize(10.5).TextColor(pal.TextFaint).SingleLine().Ellipsis("…")
 					}
 				})
 				if i > 0 && quietIconButton(c, "up-"+ctx+"-"+k, upIcon, "Più su", pal).Tooltip("Più su").Clicked() {
@@ -526,10 +526,10 @@ func (a *App) ctxSection(c *ui.Context, pal *palette, ctx string) {
 // addButton adds a set to a context: those with icons of it, in a popover.
 func (a *App) addButton(c *ui.Context, pal *palette, ctx string, keys []string, dark bool) {
 	b := ui.ButtonBase(c.Key("add-"+ctx)).Row().Height(24).Padding(0, 8).Gap(4).Radius(7).AlignItems(ui.Center).
-		Label("Aggiungi a " + pack.ContextLabel(ctx)).Cursor(ui.CursorPointer).TextColor(pal.text)
-	face(b, pal, pal.control)
+		Label("Aggiungi a " + pack.ContextLabel(ctx)).Cursor(ui.CursorPointer).TextColor(pal.Text)
+	face(b, pal, pal.Control)
 	if b.Hovered() {
-		b.Background(pal.controlHover)
+		b.Background(pal.ControlHover)
 	}
 	if b.Clicked() {
 		if a.addOpen == ctx {
@@ -556,19 +556,19 @@ func (a *App) addButton(c *ui.Context, pal *palette, ctx string, keys []string, 
 					e := ui.ButtonBase(c.Key("pick-"+ctx+"-"+s.Key)).Row().Padding(6, 10).Gap(8).Radius(6).AlignItems(ui.Center).
 						Label("Aggiungi " + s.Name).Cursor(ui.CursorPointer)
 					if e.Hovered() {
-						e.Background(pal.rowHover)
+						e.Background(pal.RowHover)
 					}
 					if e.Clicked() {
 						a.addOpen = ""
 						a.addSet(ctx, s.Key)
 					}
 					e.Children(func() {
-						ui.Text(c, s.Name).FontSize(13).TextColor(pal.text).Grow(1).SingleLine().Ellipsis("…")
-						ui.Text(c, itoa(cnt)).FontSize(11.5).FontFeatures("tnum").TextColor(pal.textFaint)
+						ui.Text(c, s.Name).FontSize(13).TextColor(pal.Text).Grow(1).SingleLine().Ellipsis("…")
+						ui.Text(c, itoa(cnt)).FontSize(11.5).FontFeatures("tnum").TextColor(pal.TextFaint)
 					})
 				}
 				if n == 0 {
-					ui.Text(c, "Nessun altro set ha icone di questa categoria.").FontSize(12).TextColor(pal.textMuted).Padding(6, 10)
+					ui.Text(c, "Nessun altro set ha icone di questa categoria.").FontSize(12).TextColor(pal.TextMuted).Padding(6, 10)
 				}
 			})
 		})
@@ -591,7 +591,7 @@ func (a *App) iconInfo(c *ui.Context, pal *palette) {
 		return
 	}
 	ui.Row(c).AlignItems(ui.Center).Margin(0, 0, 6, 2).Children(func() {
-		ui.Text(c, "Icona selezionata").FontSize(12).FontWeight(600).TextColor(pal.textMuted).Grow(1)
+		ui.Text(c, "Icona selezionata").FontSize(12).FontWeight(600).TextColor(pal.TextMuted).Grow(1)
 		if quietIconButton(c, "close-icon", closeIcon, "Chiudi l'icona", pal).Tooltip("Chiudi").Clicked() {
 			a.infoOpen = false
 		}
@@ -612,14 +612,14 @@ func (a *App) iconInfo(c *ui.Context, pal *palette) {
 			})
 		}
 		ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
-			ui.Text(c, p.Name).FontSize(13).FontWeight(600).TextColor(pal.text)
+			ui.Text(c, p.Name).FontSize(13).FontWeight(600).TextColor(pal.Text)
 			from := "da " + p.Theme.Name
-			ui.Text(c, from).FontSize(12).TextColor(pal.textMuted)
+			ui.Text(c, from).FontSize(12).TextColor(pal.TextMuted)
 		})
 	})
 	if p.Chosen {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Margin(10, 0, 0, 0).Children(func() {
-			ui.Text(c, "Scelta a mano, sopra l'ordine dei set.").FontSize(12).TextColor(pal.textMuted).Grow(1)
+			ui.Text(c, "Scelta a mano, sopra l'ordine dei set.").FontSize(12).TextColor(pal.TextMuted).Grow(1)
 			if button(c, "unchoose", "Ripristina", "", false, pal) {
 				a.unchoose(a.ctx, p.Name)
 			}
@@ -649,7 +649,7 @@ func (a *App) alternatives(c *ui.Context, pal *palette, p *pack.Pick) {
 			t := ui.ButtonBase(c.Key("alt-"+s.Key)).Column().Width(96).Padding(8, 4, 6, 4).Gap(4).Radius(10).AlignItems(ui.Center).
 				Background(a.back()).Label("Alternativa " + s.Name).Tooltip(s.Name + " · " + s.Variant(dark).Dir).Cursor(ui.CursorPointer)
 			if on {
-				t.Border(2, pal.accent)
+				t.Border(2, pal.Accent)
 			} else if t.Hovered() {
 				t.Border(1.5, fg.Alpha(0.3))
 			} else {
@@ -669,9 +669,9 @@ func (a *App) alternatives(c *ui.Context, pal *palette, p *pack.Pick) {
 // outFolder is where the packs are written, at the panel's foot.
 func (a *App) outFolder(c *ui.Context, pal *palette) {
 	ui.Row(c).Shrink(0).Height(44).Padding(0, 12, 0, 16).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Icon(c, themeIcon(folderIcon, 16)).Size(15, 15).TextColor(pal.textMuted).Shrink(0)
+		ui.Icon(c, themeIcon(folderIcon, 16)).Size(15, 15).TextColor(pal.TextMuted).Shrink(0)
 		p := homeShort(a.st.OutDir)
-		ui.Text(c, p).FontSize(12).TextColor(pal.textMuted).SingleLine().Ellipsis("…").Grow(1).MinWidth(0).Tooltip(p)
+		ui.Text(c, p).FontSize(12).TextColor(pal.TextMuted).SingleLine().Ellipsis("…").Grow(1).MinWidth(0).Tooltip(p)
 		if quietIconButton(c, "change-out", pencilIcon, "Cambia cartella", pal).Tooltip("Cambia la cartella dei pacchetti").Clicked() {
 			a.chooseOutDir(a.win)
 		}

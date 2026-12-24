@@ -80,26 +80,26 @@ func (a *App) settingsView(c *ui.Context) {
 	shape := ui.Column(c).Fill()
 	if roundsWindows() && !a.setSquare {
 		c.Root().Background(ui.Transparent)
-		shape.Radius(cardRadius).Clip().LinearGradient(lookFor(c).base)
+		shape.Radius(cardRadius).Clip().LinearGradient(lookFor(c).Base)
 	} else {
-		c.Root().LinearGradient(lookFor(c).base)
+		c.Root().LinearGradient(lookFor(c).Base)
 	}
 	shape.Children(func() {
-		row := ui.Row(c).Fill().AlignItems(ui.Stretch).LinearGradient(lookFor(c).glow)
+		row := ui.Row(c).Fill().AlignItems(ui.Stretch).LinearGradient(lookFor(c).Glow)
 		row.Children(func() {
 			top := float32(18)
 			if !ownControls {
 				top = topBar
 			}
 			ui.Column(c).Width(212).Shrink(0).Padding(top, 10, 12, 10).Gap(2).DragWindow().Children(func() {
-				ui.Text(c, "Impostazioni").FontSize(15).FontWeight(650).TextColor(pal.text).Padding(0, 10, 10, 10)
+				ui.Text(c, "Impostazioni").FontSize(15).FontWeight(650).TextColor(pal.Text).Padding(0, 10, 10, 10)
 				for _, p := range settingsPages {
 					a.settingsNav(c, pal, p)
 				}
 				ui.Spacer(c)
 			})
 			ui.Column(c).Grow(1).MinWidth(0).Padding(cardGap, cardGap, cardGap, 0).Children(func() {
-				card := paned(ui.Column(c).Grow(1).MinHeight(0).Radius(cardRadius).Background(pal.card), pal).Clip()
+				card := paned(ui.Column(c).Grow(1).MinHeight(0).Radius(cardRadius).Background(pal.Card), pal).Clip()
 				card.Children(func() {
 					page := a.currentSettingsPage()
 					bar := a.bar(pal, a.setWin)
@@ -109,7 +109,7 @@ func (a *App) settingsView(c *ui.Context) {
 					}
 					head.Children(func() {
 						bar.Left(c)
-						ui.Text(c, page.title).FontSize(15).FontWeight(650).TextColor(pal.text)
+						ui.Text(c, page.title).FontSize(15).FontWeight(650).TextColor(pal.Text)
 						ui.Spacer(c)
 						bar.Right(c)
 					})
@@ -145,32 +145,32 @@ func (a *App) settingsNav(c *ui.Context, pal *palette, p settingsPage) {
 	sel := a.currentSettingsPage().id == p.id
 	item := ui.Row(c.Key("nav-"+p.id)).Height(32).Padding(0, 10).Gap(10).AlignItems(ui.Center).Radius(8).
 		Cursor(ui.CursorPointer).Label(p.title)
-	if pal.dark {
+	if pal.Dark {
 		item.Border(1, ui.Transparent)
 	}
 	bg := ui.Transparent
 	switch {
 	case sel:
-		bg = pal.rowSelected
+		bg = pal.RowSelected
 		chosen(item, pal)
 	case item.Hovered():
-		bg = pal.rowHover
+		bg = pal.RowHover
 	}
 	item.Background(item.AnimateColor("bg", bg, ui.Animation{Duration: 110 * time.Millisecond}))
 	if (item.Pressed() || item.Clicked()) && !sel {
 		a.setPage = p.id
 	}
 	item.Children(func() {
-		ic := ui.Icon(c, themeIcon(p.icon, 16)).Size(15, 15).TextColor(pal.textMuted)
+		ic := ui.Icon(c, themeIcon(p.icon, 16)).Size(15, 15).TextColor(pal.TextMuted)
 		if sel {
-			ic.TextColor(pal.accent)
+			ic.TextColor(pal.Accent)
 		}
-		ui.Text(c, p.title).FontSize(13.5).TextColor(pal.text).SingleLine()
+		ui.Text(c, p.title).FontSize(13.5).TextColor(pal.Text).SingleLine()
 	})
 }
 
 func groupTitle(c *ui.Context, pal *palette, title string) {
-	ui.Text(c, title).FontSize(12).FontWeight(600).TextColor(pal.textMuted).Padding(0, 4)
+	ui.Text(c, title).FontSize(12).FontWeight(600).TextColor(pal.TextMuted).Padding(0, 4)
 }
 
 // groupRows counts the rows of the group being built, so that a divider
@@ -184,24 +184,24 @@ func settingsGroup(c *ui.Context, pal *palette, title, note string, fn func()) {
 		}
 		if fn != nil {
 			groupRows = 0
-			ui.Column(c).Radius(12).Background(pal.chip).Padding(4, 16).Children(fn)
+			ui.Column(c).Radius(12).Background(pal.Chip).Padding(4, 16).Children(fn)
 		}
 		if note != "" {
-			ui.Text(c, note).FontSize(12).TextColor(pal.textFaint).LineHeight(1.4).Padding(0, 4)
+			ui.Text(c, note).FontSize(12).TextColor(pal.TextFaint).LineHeight(1.4).Padding(0, 4)
 		}
 	})
 }
 
 func settingRow(c *ui.Context, pal *palette, label, detail string, control func()) {
 	if groupRows++; groupRows > 1 {
-		ui.Box(c).Height(1).Shrink(0).Background(pal.text.Alpha(0.07))
+		ui.Box(c).Height(1).Shrink(0).Background(pal.Text.Alpha(0.07))
 	}
 	row := ui.Row(c.Key("row-"+label)).Padding(11, 0).Gap(16).AlignItems(ui.Center)
 	row.Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
-			ui.Text(c, label).FontSize(13.5).TextColor(pal.text)
+			ui.Text(c, label).FontSize(13.5).TextColor(pal.Text)
 			if detail != "" {
-				ui.Text(c, detail).FontSize(12).TextColor(pal.textMuted).LineHeight(1.35)
+				ui.Text(c, detail).FontSize(12).TextColor(pal.TextMuted).LineHeight(1.35)
 			}
 		})
 		ui.Row(c).Shrink(0).Gap(8).AlignItems(ui.Center).Children(control)
@@ -214,7 +214,7 @@ func segmented(c *ui.Context, key string, value *string, ids, labels []string) b
 	pal := paletteFor(c)
 	i := max(slices.Index(ids, *value), 0)
 	track, thumb := ui.RGBA(0, 0, 0, 0.06), ui.Hex("#ffffff")
-	if pal.dark {
+	if pal.Dark {
 		track, thumb = ui.RGBA(255, 255, 255, 0.07), ui.RGBA(255, 255, 255, 0.2)
 	}
 	seg := ui.SegmentedBase(c.Key(key), &i, len(labels))
@@ -223,20 +223,20 @@ func segmented(c *ui.Context, key string, value *string, ids, labels []string) b
 			if n > 0 {
 				sep := ui.Box(c).Width(1).Height(12).Shrink(0)
 				if n != i && n-1 != i {
-					sep.Background(pal.text.Alpha(0.14))
+					sep.Background(pal.Text.Alpha(0.14))
 				}
 			}
 			s := seg.Segment(n).FillHeight().Padding(0, 12).Radius(5).Center().Cursor(ui.CursorPointer).Label(label)
 			if n == i {
 				s.Background(thumb)
-				if pal.dark {
+				if pal.Dark {
 					s.Shadow(0, 1, 1, 0, ui.RGBA(0, 0, 0, 0.25))
 				} else {
 					s.Shadow(0, 0.5, 1.5, 0, ui.RGBA(0, 0, 0, 0.16)).Shadow(0, 0, 0, 0.5, ui.RGBA(0, 0, 0, 0.04))
 				}
 			}
 			s.Children(func() {
-				ui.Text(c, label).FontSize(12.5).SingleLine().TextColor(pal.text)
+				ui.Text(c, label).FontSize(12.5).SingleLine().TextColor(pal.Text)
 			})
 		}
 	})
@@ -314,9 +314,9 @@ func (a *App) appearancePage(c *ui.Context, pal *palette) {
 func (a *App) aboutPage(c *ui.Context, pal *palette) {
 	ui.Column(c).Gap(10).AlignItems(ui.Center).Padding(24, 0).Children(func() {
 		ui.Image(c, appIconImage()).Size(64, 64).Label("BlackBird Beauty")
-		ui.Text(c, "BlackBird Beauty").FontSize(19).FontWeight(650).TextColor(pal.text)
-		ui.Text(c, "Combina pacchetti icone").FontSize(13).TextColor(pal.textMuted)
-		ui.Text(c, mygo.App.Version()).FontSize(12).TextColor(pal.textFaint)
+		ui.Text(c, "BlackBird Beauty").FontSize(19).FontWeight(650).TextColor(pal.Text)
+		ui.Text(c, "Combina pacchetti icone").FontSize(13).TextColor(pal.TextMuted)
+		ui.Text(c, mygo.App.Version()).FontSize(12).TextColor(pal.TextFaint)
 	})
 	settingsGroup(c, pal, "Riconoscimenti", "Ogni pacchetto elenca in CREDITS.md i set da cui viene, con le loro licenze.", func() {
 		creditRow(c, pal, "Kasull-454", "Ideazione e progetto", "")
