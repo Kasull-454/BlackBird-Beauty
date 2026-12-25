@@ -14,7 +14,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Kasull-454/libchiyuki/controls"
-	"github.com/Kasull-454/libchiyuki/kde"
 )
 
 // The settings window, as SiC-tty's: its pages on the left, each in a
@@ -103,10 +102,7 @@ func (a *App) settingsView(c *ui.Context) {
 				card.Children(func() {
 					page := a.currentSettingsPage()
 					bar := a.bar(pal, a.setWin)
-					head := ui.Row(c).Height(headerH).Shrink(0).AlignItems(ui.Center).Padding(0, bar.RightPad(10), 0, bar.LeftPad(24)).DragWindow()
-					if head.RightClicked() && kde.IsPlasma() {
-						go kde.InvokeKWin(kde.ActionWindowMenu)
-					}
+					head := bar.Header(c, 24, 10)
 					head.Children(func() {
 						bar.Left(c)
 						ui.Text(c, page.title).FontSize(15).FontWeight(650).TextColor(pal.Text)

@@ -12,8 +12,6 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/Kasull-454/libchiyuki/kde"
-
 	"blackbird/internal/pack"
 )
 
@@ -76,11 +74,8 @@ func windowBody(c *ui.Context, pal *palette, rounded bool) ui.Element {
 
 func (a *App) header(c *ui.Context, pal *palette) {
 	bar := a.bar(pal, a.win)
-	head := ui.Row(c).Height(headerH).Shrink(0).AlignItems(ui.Center).Padding(0, bar.RightPad(10), 0, bar.LeftPad(headerLead)).Gap(10).DragWindow()
-	// A right click on the header opens KWin's window menu, as on a title bar.
-	if head.RightClicked() && kde.IsPlasma() {
-		go kde.InvokeKWin(kde.ActionWindowMenu)
-	}
+	// A title bar, as KDE's: a right click opens KWin's window menu.
+	head := bar.Header(c, headerLead, 10).Gap(10)
 	head.Children(func() {
 		bar.Left(c)
 		ui.Icon(c, birdIcon).Size(18, 18).TextColor(pal.Accent).Shrink(0)
