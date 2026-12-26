@@ -1,0 +1,87 @@
+# BlackBird Beauty come Flatpak (prova).
+#
+#   flatpak-builder --user --install-deps-from=flathub --install --force-clean \
+#       build-dir flatpak/dev.moissanite.sicblackbirdbeauty.yml
+#   flatpak run dev.moissanite.sicblackbirdbeauty
+#
+# Il build scarica i moduli Go (rete solo durante la compilazione).
+#
+# L'app lavora sui temi di icone del sistema, quindi il sandbox è largo: legge /usr dell'host,
+# le esportazioni di Flatpak e la configurazione di KDE, scrive i pacchetti in
+# ~/.local/share/icons, e avvia sull'host la finestra di KDE per scaricare i set e il cambio del
+# tema di icone (flatpak-spawn, cioè org.freedesktop.Flatpak: un'uscita dal sandbox).
+id: dev.moissanite.sicblackbirdbeauty
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.golang
+command: sic-blackbird-beauty
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # i temi di icone e le app del sistema (in /run/host/usr) e delle esportazioni di Flatpak
+  - --filesystem=host-os:ro
+  - --filesystem=/var/lib/flatpak/exports/share:ro
+  - --filesystem=xdg-data/flatpak/exports/share:ro
+  - --filesystem=xdg-data/applications:ro
+  - --filesystem=~/.icons:ro
+  # i pacchetti generati, accanto agli altri temi dell'utente
+  - --filesystem=xdg-data/icons:create
+  # le impostazioni dell'app, le stesse dell'installazione nativa
+  - --filesystem=xdg-config/sic-blackbird-beauty:create
+  # quello che libchiyuki legge di KDE: colori, tema di icone, pulsanti, stile
+  - --filesystem=xdg-config/kdeglobals:ro
+  - --filesystem=xdg-config/kwinrc:ro
+  - --filesystem=xdg-config/chiyukiappsrc:ro
+  - --filesystem=xdg-config/breezengrc:ro
+  - --filesystem=xdg-config/darklyrc:ro
+  - --filesystem=xdg-config/kdecoration_mygoterialrc:ro
+  # KWin (menu della finestra, tieni sopra), il menu globale di Plasma
+  - --talk-name=org.kde.KWin
+  - --talk-name=org.kde.kappmenu
+  - --talk-name=com.canonical.AppMenu.Registrar
+  # knewstuff-dialog6 e plasma-changeicons sull'host
+  - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  - name: sic-blackbird-beauty
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/golang/bin
+      build-args:
+        - --share=network
+      env:
+        GOTOOLCHAIN: local
+        GOFLAGS: -modcacherw
+        GOPATH: /run/build/sic-blackbird-beauty/go
+        CGO_ENABLED: '1'
+    build-commands:
+      - >-
+        cd app && go build -trimpath -buildmode=pie -tags mygo_noinspector
+        -ldflags "-s -w
+        -X 'github.com/egoist/mygo.production=1'
+        -X 'github.com/egoist/mygo.packageName=BlackBird Beauty'
+        -X 'github.com/egoist/mygo.packageVersion=0.2.0'
+        -X 'github.com/egoist/mygo.packageIdentifier=dev.moissanite.sicblackbirdbeauty'"
+        -o sic-blackbird-beauty .
+      - install -Dm755 app/sic-blackbird-beauty /app/bin/sic-blackbird-beauty
+      - install -Dm644 app/assets/icons/icon.svg /app/share/icons/hicolor/scalable/apps/dev.moissanite.sicblackbirdbeauty.svg
+      - >-
+        sed -e 's|@APPDIR@/sic-blackbird-beauty\.png|dev.moissanite.sicblackbirdbeauty|'
+        -e 's|@APPDIR@/||'
+        app/packaging/sic-blackbird-beauty.desktop > dev.moissanite.sicblackbirdbeauty.desktop
+      - desktop-file-install --dir=/app/share/applications dev.moissanite.sicblackbirdbeauty.desktop
+      - install -Dm644 flatpak/dev.moissanite.sicblackbirdbeauty.metainfo.xml /app/share/metainfo/dev.moissanite.sicblackbirdbeauty.metainfo.xml
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - app/build
+          - app/blackbird
+          - app/sic-blackbird-beauty
+          - build-dir
+          - .flatpak-builder

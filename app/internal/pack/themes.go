@@ -97,7 +97,7 @@ func roots() []string {
 	if data == "" {
 		data = filepath.Join(h, ".local", "share")
 	}
-	return []string{filepath.Join(data, "icons"), filepath.Join(h, ".icons"), "/usr/local/share/icons", "/usr/share/icons"}
+	return append([]string{filepath.Join(data, "icons"), filepath.Join(h, ".icons")}, SystemDirs("icons")...)
 }
 
 func readIndex(path string) (map[string]map[string]string, []string) {

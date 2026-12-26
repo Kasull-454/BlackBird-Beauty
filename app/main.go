@@ -16,6 +16,7 @@ func main() {
 	// A soft ceiling: the analyses leave much garbage, which the collector
 	// frees sooner as the heap nears it.
 	debug.SetMemoryLimit(768 << 20)
+	hostEnv() // in a Flatpak, the host's folders
 	if !mygo.App.RequestSingleInstanceLock() {
 		return
 	}

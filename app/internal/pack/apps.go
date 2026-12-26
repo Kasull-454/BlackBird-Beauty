@@ -15,8 +15,7 @@ func AppIcons() map[string]bool {
 	if data == "" {
 		data = filepath.Join(h, ".local", "share")
 	}
-	dirs := []string{filepath.Join(data, "applications"), "/usr/local/share/applications", "/usr/share/applications",
-		"/var/lib/flatpak/exports/share/applications", filepath.Join(data, "flatpak", "exports", "share", "applications")}
+	dirs := append([]string{filepath.Join(data, "applications")}, SystemDirs("applications")...)
 	out := map[string]bool{}
 	for _, d := range dirs {
 		files, _ := filepath.Glob(filepath.Join(d, "*.desktop"))

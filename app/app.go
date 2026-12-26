@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -300,7 +299,7 @@ func (a *App) generate() {
 // fetchSets opens KDE's window to download icon themes; as it closes, the
 // sets are read again.
 func (a *App) fetchSets() {
-	cmd := exec.Command("knewstuff-dialog6", "icons.knsrc")
+	cmd := hostCommand("knewstuff-dialog6", "icons.knsrc")
 	if err := cmd.Start(); err != nil {
 		a.toast = "Non riesco ad aprire la finestra di KDE: scarica i set da Impostazioni di sistema → Colori e temi → Icone."
 		return
@@ -314,8 +313,7 @@ func (a *App) fetchSets() {
 // useDark tells that the system's colors are dark: the pack's variant to
 // use.
 func useDark() bool {
-	out, err := exec.Command("kreadconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme").Output()
-	return err == nil && containsFold(string(out), "dark")
+	return containsFold(kdeglobal("General", "ColorScheme"), "dark")
 }
 
 // usePack makes a variant of the pack the system's icon theme, through
@@ -326,7 +324,7 @@ func (a *App) usePack(dark bool) {
 		a.toast = "Prima genera il pacchetto: non c'è ancora."
 		return
 	}
-	if err := exec.Command("/usr/libexec/plasma-changeicons", filepath.Base(dir)).Run(); err != nil {
+	if err := hostCommand("/usr/libexec/plasma-changeicons", filepath.Base(dir)).Run(); err != nil {
 		a.toast = "Non riesco a cambiare il tema di icone: sceglilo in Impostazioni di sistema → Colori e temi → Icone."
 		return
 	}

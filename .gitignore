@@ -5,3 +5,7 @@ app/vendor/
 *.tar.gz
 *.tar.xz
 *.rpm
+
+# Flatpak
+build-dir/
+.flatpak-builder/

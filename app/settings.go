@@ -3,7 +3,6 @@ package main
 import (
 	_ "embed"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -220,11 +219,7 @@ func (a *App) chooseOutDir(parent *mygo.Window) {
 
 // currentIconTheme is the system's icon theme, as KDE keeps it.
 func currentIconTheme() string {
-	out, err := exec.Command("kreadconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme").Output()
-	if err != nil {
-		return ""
-	}
-	if t := strings.TrimSpace(string(out)); t != "" {
+	if t := kdeglobal("Icons", "Theme"); t != "" {
 		return "Ora: " + t
 	}
 	return ""

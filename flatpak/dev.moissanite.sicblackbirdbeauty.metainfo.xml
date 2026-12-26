@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.moissanite.sicblackbirdbeauty</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>BlackBird Beauty</name>
+  <summary>Combina pacchetti icone</summary>
+  <description>
+    <p>Prende parti di più temi di icone installati e ne crea uno nuovo, BlackBird, chiaro e scuro:
+    per ogni categoria i set da cui prendere le icone, in ordine, e le singole icone scelte a mano.</p>
+    <p>App per uso personale, solo in italiano, scritta per lo più da un modello di intelligenza
+    artificiale.</p>
+  </description>
+  <launchable type="desktop-id">dev.moissanite.sicblackbirdbeauty.desktop</launchable>
+  <url type="homepage">https://github.com/Kasull-454/BlackBird-Beauty</url>
+  <developer id="dev.moissanite">
+    <name>Kasull-454</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-26">
+      <description><p>Interfaccia kiriGO, integrata in KDE Plasma.</p></description>
+    </release>
+  </releases>
+</component>
