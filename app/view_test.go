@@ -84,6 +84,9 @@ func TestSnapshots(t *testing.T) {
 	}
 	click("App")
 	shot("apps-dark")
+	a.kapp.Sidebar.Toggle()
+	shot("apps-collapsed-dark")
+	a.kapp.Sidebar.Toggle()
 	click("Cartelle")
 	shot("places-dark")
 	a.query, a.sel, a.infoOpen = "folder", "folder", true

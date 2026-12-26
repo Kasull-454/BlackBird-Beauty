@@ -65,10 +65,15 @@ func (a *App) setupMain() {
 	k := &a.kapp
 	k.Title = "BlackBird Beauty"
 	k.AppID = "sic-blackbird-beauty"
+	// The bird collapses and expands the sidebar, as StratoTanker's logo;
+	// the choice is kept for the next start.
 	k.Sidebar = kirigo.Sidebar{
-		Collapsible: true,
-		Header:      a.sidebarHeader,
-		Footer:      a.sidebarFooter,
+		Collapsible: true, Collapsed: a.st.SidebarCollapsed,
+		Logo: birdIcon, Title: "BlackBird Beauty", Footer: a.sidebarFooter,
+		OnToggle: func(collapsed bool) {
+			a.st.SidebarCollapsed = collapsed
+			a.save()
+		},
 	}
 	k.HeaderCenter = func(c *ui.Context) {
 		ui.SearchField(c, &a.query).Placeholder("Cerca un'icona").Grow(1).MinWidth(120)
@@ -82,7 +87,10 @@ func (a *App) setupMain() {
 }
 
 // view is the main window's view.
-func (a *App) view(c *ui.Context) { a.kapp.View(c) }
+func (a *App) view(c *ui.Context) {
+	a.kapp.Sidebar.Subtitle = a.st.Recipe.PackName(false) + " · " + a.st.Recipe.PackName(true)
+	a.kapp.View(c)
+}
 
 // frame sets the drawer and the pages for what the window shows now.
 func (a *App) frame(c *ui.Context) {
@@ -95,7 +103,9 @@ func (a *App) frame(c *ui.Context) {
 
 	// The categories, each with its sets and how many icons it gives.
 	a.kapp.Drawer = a.kapp.Drawer[:0]
-	a.kapp.Drawer = append(a.kapp.Drawer, kirigo.Action{Text: "Categorie", Heading: true})
+	if !a.kapp.Sidebar.Collapsed { // collapsed, the icons alone, without a cut title
+		a.kapp.Drawer = append(a.kapp.Drawer, kirigo.Action{Text: "Categorie", Heading: true})
+	}
 	var res *pack.Resolution
 	if !a.loading {
 		res = a.res[a.variant()]
@@ -147,28 +157,29 @@ func (a *App) frame(c *ui.Context) {
 	}
 }
 
-// sidebarHeader is the drawer's header: the app's bird and the pack.
-func (a *App) sidebarHeader(c *ui.Context, collapsed bool) {
-	p := a.kapp.Palette()
-	ui.Row(c).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Padding(0, 0, 0, 4).Children(func() {
-		ui.Icon(c, birdIcon).Size(18, 18).TextColor(p.Accent).Shrink(0)
-		if collapsed {
-			return
-		}
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, "BlackBird Beauty").FontSize(14).Bold().TextColor(p.HeaderText).SingleLine().Ellipsis("…")
-			ui.Text(c, a.st.Recipe.PackName(false)+" · "+a.st.Recipe.PackName(true)).FontSize(11.5).TextColor(p.HeaderText.Alpha(0.7)).SingleLine().Ellipsis("…")
-		})
-	})
+// toggleSidebar collapses the sidebar to its icons, or expands it (the
+// View menu's entry); OnToggle keeps the choice.
+func (a *App) toggleSidebar() {
+	a.kapp.Sidebar.Toggle()
+	if a.win != nil {
+		a.win.Invalidate()
+	}
 }
 
 // sidebarFooter is where the packs are written, at the drawer's foot.
 func (a *App) sidebarFooter(c *ui.Context, collapsed bool) {
-	pal := palOf(a.kapp.Palette())
+	kp := a.kapp.Palette()
+	pal := palOf(kp)
+	// The muted lines in the text's color, fainter, as kiriGO's own: the
+	// scheme's inactive text is all but lost on a translucent drawer.
+	pal.TextMuted, pal.TextFaint = kp.Text.Alpha(0.7), kp.Text.Alpha(0.6)
 	if collapsed {
-		if quietIconButton(c, "out-folder", folderIcon, "Cartella dei pacchetti", pal).Tooltip(homeShort(a.st.OutDir)).Clicked() {
-			a.chooseOutDir(a.win)
-		}
+		// Alone in the middle of the collapsed sidebar, as SiC-tty's.
+		ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
+			if quietIconButton(c, "out-folder", folderIcon, "Cartella dei pacchetti", pal).Tooltip(homeShort(a.st.OutDir)).Clicked() {
+				a.chooseOutDir(a.win)
+			}
+		})
 		return
 	}
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {

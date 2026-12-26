@@ -54,6 +54,8 @@ func (a *App) buildMenu() *mygo.Menu {
 			mygo.Separator(),
 			{Label: "Categoria", Submenu: cats},
 			mygo.Separator(),
+			{Label: "Riduci o estendi la barra laterale", Accelerator: "CmdOrCtrl+B",
+				Click: func(*mygo.MenuItem, *mygo.Window) { a.toggleSidebar() }},
 			{Role: mygo.RoleToggleFullScreen, Label: "Schermo intero", Accelerator: "F11"},
 		}},
 		{Label: "Pacchetto", Submenu: []*mygo.MenuItem{
