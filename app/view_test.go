@@ -24,6 +24,7 @@ func TestSnapshots(t *testing.T) {
 	var mu sync.Mutex
 	var pending []func()
 	a := newApp()
+	a.setupMain()
 	a.post = func(fn func()) { mu.Lock(); pending = append(pending, fn); mu.Unlock() }
 	drain := func() {
 		mu.Lock()

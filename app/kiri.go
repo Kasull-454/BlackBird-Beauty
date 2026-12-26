@@ -1,0 +1,273 @@
+package main
+
+// The windows are kiriGO's (libchiyuki/kirigo): the categories in the
+// global drawer, the category's icons in a page, the icon chosen in a
+// popover by it; the settings' pages in their own drawer.
+
+import (
+	"strings"
+
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/kde"
+	"github.com/Kasull-454/libchiyuki/kirigo"
+
+	"blackbird/internal/pack"
+)
+
+// ctxIcons are the categories' icons in the drawer, from the icon theme.
+var ctxIcons = map[string]string{
+	"apps": "applications-all", "places": "folder", "mimetypes": "text-x-generic", "devices": "drive-harddisk",
+	"status": "dialog-information", "actions": "system-run", "categories": "applications-other",
+	"emblems": "emblem-favorite", "emotes": "face-smile", "animations": "process-working",
+}
+
+// styles are the kiriGO styles the settings offer: "" is the user's choice
+// (chiyukiappsrc, else the one like Plasma's).
+var (
+	styleIDs    = []string{"", "breeze", "darkly", "aurora"}
+	styleLabels = []string{"Come Plasma", "Breeze", "Darkly", "Aurora"}
+)
+
+// style is the kiriGO style the settings choose, nil for the user's.
+func (a *App) style() *kirigo.Style {
+	f, ok := kirigo.Styles[a.st.Style]
+	if !ok {
+		return nil
+	}
+	s := f(kde.Current())
+	return &s
+}
+
+// palOf is the color scheme's colors as the palette BlackBird's own widgets
+// draw with: the grid's tiles, the sets' rows, the settings' groups.
+func palOf(p kirigo.Palette) *palette {
+	white, black := ui.Hex("#ffffff"), ui.Hex("#000000")
+	shadow := black.Alpha(0.12)
+	if p.Dark {
+		shadow = black.Alpha(0.35)
+	}
+	return &palette{
+		Dark: p.Dark,
+		Text: p.ViewText, TextMuted: p.MutedText, TextFaint: p.MutedText.Alpha(0.7),
+		RowHover: p.Hover.Alpha(0.18), RowSelected: p.Accent.Alpha(0.22),
+		Card: p.View, CardShadow: shadow, CardShadow2: shadow.Alpha(0.5), FloatShadow: shadow,
+		Control: p.Button, ControlHover: p.Button.Mix(p.Hover, 0.18),
+		Divider: p.Separator, Chip: p.ViewText.Alpha(0.06),
+		Attention: p.Neutral, Danger: p.Negative, Accent: p.Accent, OK: p.Positive,
+		Overlay: black.Alpha(0.3), Popover: p.Window.Mix(white, 0.02),
+	}
+}
+
+// setupMain readies the main window's kiriGO app, before its window.
+func (a *App) setupMain() {
+	k := &a.kapp
+	k.Title = "BlackBird Beauty"
+	k.AppID = "sic-blackbird-beauty"
+	k.Sidebar = kirigo.Sidebar{
+		Collapsible: true,
+		Header:      a.sidebarHeader,
+		Footer:      a.sidebarFooter,
+	}
+	k.HeaderCenter = func(c *ui.Context) {
+		ui.SearchField(c, &a.query).Placeholder("Cerca un'icona").Grow(1).MinWidth(120)
+	}
+	k.HeaderCenterWidth = 16 * kirigo.DefaultUnits.GridUnit
+	k.Frame = a.frame
+	a.ctxPage = &kirigo.Page{Key: "ctx", Bare: true, Content: a.ctxContent}
+	k.Pages.ReplaceAll(a.ctxPage)
+	k.Menu = a.buildMenu()
+	a.menu = k.Menu
+}
+
+// view is the main window's view.
+func (a *App) view(c *ui.Context) { a.kapp.View(c) }
+
+// frame sets the drawer and the pages for what the window shows now.
+func (a *App) frame(c *ui.Context) {
+	a.kapp.Style = a.style()
+	if a.toast != "" {
+		c.Toast(a.toast)
+		a.toast = ""
+	}
+	a.syncMenu()
+
+	// The categories, each with its sets and how many icons it gives.
+	a.kapp.Drawer = a.kapp.Drawer[:0]
+	a.kapp.Drawer = append(a.kapp.Drawer, kirigo.Action{Text: "Categorie", Heading: true})
+	var res *pack.Resolution
+	if !a.loading {
+		res = a.res[a.variant()]
+	}
+	for _, ctx := range pack.Contexts {
+		var parts []string
+		for _, k := range a.ctxSets(ctx) {
+			parts = append(parts, a.setName(k))
+		}
+		sub := "nessun set"
+		if len(parts) > 0 {
+			sub = strings.Join(parts, " → ")
+		}
+		if res != nil {
+			sub += " · " + itoa(len(res.Picks[ctx]))
+		}
+		a.kapp.Drawer = append(a.kapp.Drawer, kirigo.Action{
+			Text: pack.ContextLabel(ctx), Icon: ctxIcons[ctx], Subtitle: sub, Checked: a.ctx == ctx, Key: ctx,
+			Do: func() {
+				if a.ctx != ctx {
+					a.ctx, a.sel, a.infoOpen = ctx, "", false
+				}
+			},
+		})
+	}
+
+	// The category's page, its actions in the header.
+	a.ctxPage.Title = pack.ContextLabel(a.ctx)
+	variant, vicon := "Mostra il pacchetto scuro", "weather-clear"
+	if a.st.Dark {
+		variant, vicon = "Mostra il pacchetto chiaro", "weather-clear-night"
+	}
+	gen := "Genera"
+	switch {
+	case a.generating.Load():
+		gen = "Genero il " + a.genStep + " " + itoa(int(a.done.Load())) + "/" + itoa(int(a.total.Load()))
+	case a.size > 0:
+		gen = "Genera · " + mb(a.size)
+	}
+	a.ctxPage.Actions = []kirigo.Action{
+		{Text: variant, Icon: vicon, Do: func() { a.setDark(!a.st.Dark) }},
+		{Text: "Scarica set", Icon: "get-hot-new-stuff", Do: a.fetchSets},
+		{Text: gen, Do: func() {
+			if !a.generating.Load() && !a.loading {
+				a.generate()
+			}
+		}},
+		{Text: "Impostazioni", Icon: "configure", Do: a.openSettings},
+	}
+}
+
+// sidebarHeader is the drawer's header: the app's bird and the pack.
+func (a *App) sidebarHeader(c *ui.Context, collapsed bool) {
+	p := a.kapp.Palette()
+	ui.Row(c).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Padding(0, 0, 0, 4).Children(func() {
+		ui.Icon(c, birdIcon).Size(18, 18).TextColor(p.Accent).Shrink(0)
+		if collapsed {
+			return
+		}
+		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+			ui.Text(c, "BlackBird Beauty").FontSize(14).Bold().TextColor(p.HeaderText).SingleLine().Ellipsis("…")
+			ui.Text(c, a.st.Recipe.PackName(false)+" · "+a.st.Recipe.PackName(true)).FontSize(11.5).TextColor(p.HeaderText.Alpha(0.7)).SingleLine().Ellipsis("…")
+		})
+	})
+}
+
+// sidebarFooter is where the packs are written, at the drawer's foot.
+func (a *App) sidebarFooter(c *ui.Context, collapsed bool) {
+	pal := palOf(a.kapp.Palette())
+	if collapsed {
+		if quietIconButton(c, "out-folder", folderIcon, "Cartella dei pacchetti", pal).Tooltip(homeShort(a.st.OutDir)).Clicked() {
+			a.chooseOutDir(a.win)
+		}
+		return
+	}
+	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+		ui.Icon(c, themeIcon(folderIcon, 16)).Size(15, 15).TextColor(pal.TextMuted).Shrink(0)
+		p := homeShort(a.st.OutDir)
+		ui.Text(c, p).FontSize(12).TextColor(pal.TextMuted).SingleLine().Ellipsis("…").Grow(1).MinWidth(0).Tooltip(p)
+		if quietIconButton(c, "change-out", pencilIcon, "Cambia cartella", pal).Tooltip("Cambia la cartella dei pacchetti").Clicked() {
+			a.chooseOutDir(a.win)
+		}
+	})
+	if a.loading || a.res[0] == nil {
+		return
+	}
+	if n := len(a.res[a.variant()].Conflicts); n > 0 {
+		ui.Text(c, itoa(n)+" icone hanno lo stesso nome in due categorie: le tiene la prima nell'ordine App, Cartelle, Tipi di file…").
+			FontSize(11).TextColor(pal.TextFaint).LineHeight(1.35)
+	}
+}
+
+// ctxContent is the category's page: the filters, the grid of its icons,
+// and its sets under them.
+func (a *App) ctxContent(c *ui.Context, pc *kirigo.PageContext) {
+	pal := palOf(pc.Palette)
+	if a.loading || a.res[0] == nil {
+		ui.Column(c).Grow(1).Center().Gap(10).Children(func() {
+			ui.Spinner(c).Size(18, 18)
+			ui.Text(c, "Leggo i set di icone installati…").FontSize(13).TextColor(pal.TextMuted)
+		})
+		return
+	}
+	vis := a.visible()
+	ui.Column(c).Grow(1).MinHeight(0).Padding(0, 10, 10, 10).Children(func() {
+		a.filters(c, pal)
+		a.gridArea(c, pal, vis)
+		ui.Column(c).Shrink(0).Margin(8, 0, 0, 0).Children(func() {
+			a.ctxSection(c, pal, a.ctx)
+		})
+	})
+}
+
+// openSettings opens the settings' window, a kiriGO app of its own.
+func (a *App) openSettings() {
+	if a.setWin != nil {
+		a.setWin.Focus()
+		return
+	}
+	a.setupSettings()
+	a.setWin = a.kset.NewWindow(mygo.WindowOptions{
+		Title:     "Impostazioni di BlackBird Beauty",
+		Width:     860,
+		Height:    640,
+		MinWidth:  560,
+		MinHeight: 440,
+		StateKey:  "settings",
+		Content:   ui.View(a.settingsView),
+	})
+	a.setWin.OnClosed(func() { a.setWin = nil })
+}
+
+// setupSettings readies the settings' kiriGO app.
+func (a *App) setupSettings() {
+	k := &a.kset
+	k.Title = "Impostazioni"
+	k.AppID = "sic-blackbird-beauty"
+	if a.setPageK == nil {
+		a.setPageK = &kirigo.Page{Key: "settings", Content: a.settingsContent}
+	}
+	k.Pages.ReplaceAll(a.setPageK)
+	k.Frame = func(c *ui.Context) {
+		k.Style = a.style()
+		page := a.currentSettingsPage()
+		a.setPageK.Title = page.title
+		k.Drawer = k.Drawer[:0]
+		for _, p := range settingsPages {
+			k.Drawer = append(k.Drawer, kirigo.Action{Text: p.title, Icon: p.themeIcon, Checked: p.id == page.id, Key: p.id,
+				Do: func() { a.setPage = p.id }})
+		}
+	}
+}
+
+// settingsView is the settings' window's view.
+func (a *App) settingsView(c *ui.Context) {
+	if a.setPageK == nil {
+		a.setupSettings()
+	}
+	a.kset.View(c)
+}
+
+// settingsContent is the settings page chosen in the drawer.
+func (a *App) settingsContent(c *ui.Context, pc *kirigo.PageContext) {
+	pal := palOf(pc.Palette)
+	ui.Column(c).Gap(22).MaxWidth(660).Children(func() {
+		switch a.currentSettingsPage().id {
+		case "general":
+			a.generalPage(c, pal)
+		case "appearance":
+			a.appearancePage(c, pal)
+		case "about":
+			a.aboutPage(c, pal)
+		}
+	})
+}

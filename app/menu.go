@@ -6,14 +6,12 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/Kasull-454/libchiyuki/appmenu"
-
 	"blackbird/internal/pack"
 )
 
-// The app's menu: in Plasma's Global Menu and in the title bar's
-// application menu button (libchiyuki's appmenu), and in GTK's menu bar,
-// hidden, for its shortcuts.
+// The app's menu: kiriGO publishes it in Plasma's Global Menu and in the
+// header's application menu button, and puts it in GTK's menu bar, hidden,
+// for its shortcuts.
 
 // buildMenu is the app's menu: File, Visualizza, Pacchetto, Aiuto.
 func (a *App) buildMenu() *mygo.Menu {
@@ -74,15 +72,6 @@ func (a *App) buildMenu() *mygo.Menu {
 	})
 }
 
-// setMenu gives the main window its menu, and publishes it for Plasma.
-func (a *App) setMenu() {
-	a.menu = a.buildMenu()
-	a.win.SetMenu(a.menu)
-	if m, err := appmenu.Export(a.win, a.menu); err == nil {
-		a.exported = m
-	}
-}
-
 // syncMenu keeps the menu's radio items on what the window shows, as the
 // variant or the category change from the window itself.
 func (a *App) syncMenu() {
@@ -101,8 +90,8 @@ func (a *App) syncMenu() {
 	for _, ctx := range pack.Contexts {
 		set("ctx-"+ctx, a.ctx == ctx)
 	}
-	if changed && a.exported != nil {
-		a.exported.Update()
+	if changed && a.kapp.Window != nil {
+		a.kapp.SetMenu(a.menu) // the same menu again: Plasma reads its items anew
 	}
 }
 

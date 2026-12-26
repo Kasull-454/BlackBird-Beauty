@@ -21,19 +21,17 @@ func main() {
 	}
 	a := newApp()
 	mygo.App.WhenReady(func() {
-		a.win = newWindow(mygo.WindowOptions{
+		a.setupMain()
+		a.win = a.kapp.NewWindow(mygo.WindowOptions{
 			Title:     "BlackBird Beauty",
 			Width:     1180,
 			Height:    760,
-			MinWidth:  760,
-			MinHeight: 480,
+			MinWidth:  420,
+			MinHeight: 420,
 			StateKey:  "main",
 			Content:   ui.View(a.view),
 		})
-		a.square = a.win.IsMaximized() || a.win.IsFullScreen()
-		trackSquare(a.win, &a.square)
-		a.win.SetVibrancy(mygo.VibrancySidebar)
-		a.setMenu()
+		a.kapp.SetMenu(a.menu) // in Plasma's Global Menu, now that the window is there
 		a.scan()
 	})
 	mygo.App.OnSecondInstance(func([]string, string) {

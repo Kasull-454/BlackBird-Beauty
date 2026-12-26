@@ -8,12 +8,9 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-
-	"github.com/Kasull-454/libchiyuki/controls"
 )
 
 // The settings window, as SiC-tty's: its pages on the left, each in a
@@ -32,100 +29,14 @@ var appIconImage = sync.OnceValue(func() ui.ImageSource {
 
 type settingsPage struct {
 	id, title string
-	icon      *ui.SVG
+	// themeIcon is the page's icon in the drawer, from the icon theme.
+	themeIcon string
 }
 
 var settingsPages = []settingsPage{
-	{id: "general", title: "Generale", icon: gearIcon},
-	{id: "appearance", title: "Aspetto", icon: paintbrushIcon},
-	{id: "about", title: "Informazioni", icon: infoIcon},
-}
-
-func (a *App) openSettings() {
-	if a.setWin != nil {
-		a.setWin.Focus()
-		return
-	}
-	a.setWin = newWindow(mygo.WindowOptions{
-		Title:     "Impostazioni di BlackBird Beauty",
-		Width:     860,
-		Height:    640,
-		MinWidth:  700,
-		MinHeight: 480,
-		StateKey:  "settings",
-		Content:   ui.View(a.settingsView),
-	})
-	a.setSquare = a.setWin.IsMaximized()
-	trackSquare(a.setWin, &a.setSquare)
-	a.setWin.SetVibrancy(mygo.VibrancySidebar)
-	a.setWin.OnClosed(func() { a.setWin = nil })
-}
-
-func (a *App) scrollOf(id string) *ui.ScrollState {
-	if a.setScroll == nil {
-		a.setScroll = map[string]*ui.ScrollState{}
-	}
-	sc := a.setScroll[id]
-	if sc == nil {
-		sc = &ui.ScrollState{}
-		a.setScroll[id] = sc
-	}
-	return sc
-}
-
-func (a *App) settingsView(c *ui.Context) {
-	pal := paletteFor(c)
-	c.SetTheme(themed(c, pal))
-	shape := ui.Column(c).Fill()
-	if roundsWindows() && !a.setSquare {
-		c.Root().Background(ui.Transparent)
-		shape.Radius(cardRadius).Clip().LinearGradient(lookFor(c).Base)
-	} else {
-		c.Root().LinearGradient(lookFor(c).Base)
-	}
-	shape.Children(func() {
-		row := ui.Row(c).Fill().AlignItems(ui.Stretch).LinearGradient(lookFor(c).Glow)
-		row.Children(func() {
-			top := float32(18)
-			if !ownControls {
-				top = topBar
-			}
-			ui.Column(c).Width(212).Shrink(0).Padding(top, 10, 12, 10).Gap(2).DragWindow().Children(func() {
-				ui.Text(c, "Impostazioni").FontSize(15).FontWeight(650).TextColor(pal.Text).Padding(0, 10, 10, 10)
-				for _, p := range settingsPages {
-					a.settingsNav(c, pal, p)
-				}
-				ui.Spacer(c)
-			})
-			ui.Column(c).Grow(1).MinWidth(0).Padding(cardGap, cardGap, cardGap, 0).Children(func() {
-				card := paned(ui.Column(c).Grow(1).MinHeight(0).Radius(cardRadius).Background(pal.Card), pal).Clip()
-				card.Children(func() {
-					page := a.currentSettingsPage()
-					bar := a.bar(pal, a.setWin)
-					head := bar.Header(c, 24, 10)
-					head.Children(func() {
-						bar.Left(c)
-						ui.Text(c, page.title).FontSize(15).FontWeight(650).TextColor(pal.Text)
-						ui.Spacer(c)
-						bar.Right(c)
-					})
-					ui.Scroll(c.Key("page-"+page.id)).Grow(1).MinHeight(0).Padding(16, 24, 28, 24).
-						TrackScroll(a.scrollOf(page.id)).Children(func() {
-						ui.Column(c).Gap(22).MaxWidth(660).Children(func() {
-							switch page.id {
-							case "general":
-								a.generalPage(c, pal)
-							case "appearance":
-								a.appearancePage(c, pal)
-							case "about":
-								a.aboutPage(c, pal)
-							}
-						})
-					})
-				})
-			})
-		})
-	})
+	{id: "general", title: "Generale", themeIcon: "configure"},
+	{id: "appearance", title: "Aspetto", themeIcon: "preferences-desktop-theme-global"},
+	{id: "about", title: "Informazioni", themeIcon: "help-about"},
 }
 
 func (a *App) currentSettingsPage() settingsPage {
@@ -135,34 +46,6 @@ func (a *App) currentSettingsPage() settingsPage {
 		}
 	}
 	return settingsPages[0]
-}
-
-func (a *App) settingsNav(c *ui.Context, pal *palette, p settingsPage) {
-	sel := a.currentSettingsPage().id == p.id
-	item := ui.Row(c.Key("nav-"+p.id)).Height(32).Padding(0, 10).Gap(10).AlignItems(ui.Center).Radius(8).
-		Cursor(ui.CursorPointer).Label(p.title)
-	if pal.Dark {
-		item.Border(1, ui.Transparent)
-	}
-	bg := ui.Transparent
-	switch {
-	case sel:
-		bg = pal.RowSelected
-		chosen(item, pal)
-	case item.Hovered():
-		bg = pal.RowHover
-	}
-	item.Background(item.AnimateColor("bg", bg, ui.Animation{Duration: 110 * time.Millisecond}))
-	if (item.Pressed() || item.Clicked()) && !sel {
-		a.setPage = p.id
-	}
-	item.Children(func() {
-		ic := ui.Icon(c, themeIcon(p.icon, 16)).Size(15, 15).TextColor(pal.TextMuted)
-		if sel {
-			ic.TextColor(pal.Accent)
-		}
-		ui.Text(c, p.title).FontSize(13.5).TextColor(pal.Text).SingleLine()
-	})
 }
 
 func groupTitle(c *ui.Context, pal *palette, title string) {
@@ -206,8 +89,7 @@ func settingRow(c *ui.Context, pal *palette, label, detail string, control func(
 
 // segmented chooses one of ids into value: a soft track, the choice a
 // lighter fill raised a hair. It reports a new choice.
-func segmented(c *ui.Context, key string, value *string, ids, labels []string) bool {
-	pal := paletteFor(c)
+func segmented(c *ui.Context, pal *palette, key string, value *string, ids, labels []string) bool {
 	i := max(slices.Index(ids, *value), 0)
 	track, thumb := ui.RGBA(0, 0, 0, 0.06), ui.Hex("#ffffff")
 	if pal.Dark {
@@ -290,19 +172,16 @@ func (a *App) generalPage(c *ui.Context, pal *palette) {
 // --- Aspetto ---
 
 func (a *App) appearancePage(c *ui.Context, pal *palette) {
-	if ownControls {
-		settingsGroup(c, pal, "Finestra", "", func() {
-			settingRow(c, pal, "Pulsanti della finestra", "S 80%, M 100%, L 125%, XL 150%", func() {
-				if _, ok := controls.Scales[a.st.WindowButtons]; !ok {
-					a.st.WindowButtons = "m"
-				}
-				if segmented(c, "window-buttons", &a.st.WindowButtons,
-					[]string{"s", "m", "l", "xl"}, []string{"S", "M", "L", "XL"}) {
-					a.changed()
-				}
-			})
+	settingsGroup(c, pal, "Finestre", "Lo stile di kiriGO per le finestre di BlackBird Beauty. «Come Plasma» segue "+
+		"chiyukiappsrc, se no lo stile delle applicazioni di Plasma. I pulsanti della finestra, la loro taglia "+
+		"e le icone si scelgono per tutte le app libchiyuki in chiyukiappsrc (kirigo-cfg).", func() {
+		settingRow(c, pal, "Stile", "", func() {
+			if segmented(c, pal, "style", &a.st.Style, styleIDs, styleLabels) {
+				a.save()
+				a.redraw()
+			}
 		})
-	}
+	})
 }
 
 // --- Informazioni ---

@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/Kasull-454/libchiyuki/appmenu"
+	"github.com/Kasull-454/libchiyuki/kirigo"
 
 	"blackbird/internal/pack"
 )
@@ -23,13 +23,19 @@ type state struct {
 	// Dark shows the dark variant of the pack, else the light one.
 	Dark          bool        `json:"dark,omitempty"`
 	Recipe        pack.Recipe `json:"recipe"`
-	WindowButtons string      `json:"windowButtons,omitempty"`
+	WindowButtons string      `json:"windowButtons,omitempty"` // no longer used: kiriGO's buttons follow chiyukiappsrc
+	// Style is the kiriGO style of the windows ("breeze", "darkly", "aurora"),
+	// "" the user's (chiyukiappsrc, else the one like Plasma's).
+	Style string `json:"style,omitempty"`
 }
 
 // App is BlackBird Beauty.
 type App struct {
-	win    *mygo.Window
-	square bool
+	win *mygo.Window
+	// kapp is the main window's kiriGO app: the categories in its drawer,
+	// ctxPage the category's icons.
+	kapp    kirigo.App
+	ctxPage *kirigo.Page
 
 	st    state
 	sets  []*pack.Set
@@ -55,10 +61,10 @@ type App struct {
 	thumbs   map[string]any // a file's preview: *ui.SVG, *ui.Bitmap or nil
 
 	// the settings window
-	setWin    *mygo.Window
-	setSquare bool
-	setPage   string
-	setScroll map[string]*ui.ScrollState
+	setWin   *mygo.Window
+	kset     kirigo.App
+	setPageK *kirigo.Page
+	setPage  string
 
 	// size is what the pack weighs, light and dark, worked out in the
 	// background as the recipe changes; sizeGen tells the latest.
@@ -70,9 +76,8 @@ type App struct {
 	total      atomic.Int32
 	genStep    string
 
-	// menu is the app's menu, exported its copy in Plasma's Global Menu.
-	menu     *mygo.Menu
-	exported *appmenu.Menu
+	// menu is the app's menu, which kiriGO publishes in Plasma's Global Menu.
+	menu *mygo.Menu
 
 	// post, in tests, takes what update runs on the main thread
 	post func(func())

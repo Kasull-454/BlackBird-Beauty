@@ -5,7 +5,7 @@
 
 Name:           sic-blackbird-beauty
 Version:        0.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Combine parts of icon themes into a new one, light and dark
 
 License:        MIT
@@ -89,5 +89,8 @@ go test ./internal/...
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %changelog
+* Thu Dec 24 2026 Kasull-454 - 0.1.0-2
+- Require libwayland-client, opened with dlopen for the Global Menu
+
 * Wed Dec 09 2026 Kasull-454 - 0.1.0-1
 - First package
