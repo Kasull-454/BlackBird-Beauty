@@ -83,6 +83,7 @@ func (a *App) setupMain() {
 	a.ctxPage = &kirigo.Page{Key: "ctx", Bare: true, Content: a.ctxContent}
 	k.Pages.ReplaceAll(a.ctxPage)
 	k.Menu = a.buildMenu()
+	k.MenuAtStart = true // the app's menu at the top left, beside the sidebar, as libchiyuki says
 	a.menu = k.Menu
 }
 
@@ -152,7 +153,6 @@ func (a *App) frame(c *ui.Context) {
 				a.generate()
 			}
 		}},
-		{Text: "Impostazioni", Icon: "configure", Do: a.openSettings},
 	}
 }
 
@@ -165,7 +165,27 @@ func (a *App) toggleSidebar() {
 	}
 }
 
-// sidebarFooter is where the packs are written, at the drawer's foot.
+// settingsEntry opens the settings from the drawer's foot: an entry with
+// its icon and text, as StratoTanker's footer entries.
+func (a *App) settingsEntry(c *ui.Context, p kirigo.Palette) {
+	e := ui.ButtonBase(c.Key("settings-entry")).Height(34).Radius(6).Padding(0, 8).
+		Label("Impostazioni").Tooltip("Impostazioni di BlackBird Beauty").Cursor(ui.CursorPointer)
+	if e.Hovered() {
+		e.Background(p.Hover.Alpha(0.3))
+	}
+	e.Children(func() {
+		ui.Row(c).Gap(8).AlignItems(ui.Center).Grow(1).Children(func() {
+			ui.Icon(c, themeIcon(settingsIcon, 16)).Size(16, 16).TextColor(p.Text)
+			ui.Text(c, "Impostazioni").TextColor(p.Text).Grow(1).Ellipsis("…")
+		})
+	})
+	if e.Clicked() {
+		a.openSettings()
+	}
+}
+
+// sidebarFooter is the drawer's foot: the settings, and where the packs
+// are written.
 func (a *App) sidebarFooter(c *ui.Context, collapsed bool) {
 	kp := a.kapp.Palette()
 	pal := palOf(kp)
@@ -173,14 +193,18 @@ func (a *App) sidebarFooter(c *ui.Context, collapsed bool) {
 	// scheme's inactive text is all but lost on a translucent drawer.
 	pal.TextMuted, pal.TextFaint = kp.Text.Alpha(0.7), kp.Text.Alpha(0.6)
 	if collapsed {
-		// Alone in the middle of the collapsed sidebar, as SiC-tty's.
-		ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
+		// In the middle of the collapsed sidebar, as SiC-tty's.
+		ui.Column(c).FillWidth().AlignItems(ui.Center).Gap(4).Children(func() {
+			if quietIconButton(c, "settings", themeIcon(settingsIcon, 16), "Impostazioni", pal).Tooltip("Impostazioni").Clicked() {
+				a.openSettings()
+			}
 			if quietIconButton(c, "out-folder", folderIcon, "Cartella dei pacchetti", pal).Tooltip(homeShort(a.st.OutDir)).Clicked() {
 				a.chooseOutDir(a.win)
 			}
 		})
 		return
 	}
+	a.settingsEntry(c, kp)
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 		ui.Icon(c, themeIcon(folderIcon, 16)).Size(15, 15).TextColor(pal.TextMuted).Shrink(0)
 		p := homeShort(a.st.OutDir)

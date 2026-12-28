@@ -84,9 +84,16 @@ func TestSnapshots(t *testing.T) {
 	}
 	click("App")
 	shot("apps-dark")
-	a.kapp.Sidebar.Toggle()
+	// The bird collapses the sidebar and expands it, and the choice is kept.
+	click("Riduci la barra laterale")
+	if !a.kapp.Sidebar.Collapsed || !a.st.SidebarCollapsed {
+		t.Fatal("the bird did not collapse the sidebar")
+	}
 	shot("apps-collapsed-dark")
-	a.kapp.Sidebar.Toggle()
+	click("Estendi la barra laterale")
+	if a.kapp.Sidebar.Collapsed || a.st.SidebarCollapsed {
+		t.Fatal("the bird did not expand the sidebar")
+	}
 	click("Cartelle")
 	shot("places-dark")
 	a.query, a.sel, a.infoOpen = "folder", "folder", true
