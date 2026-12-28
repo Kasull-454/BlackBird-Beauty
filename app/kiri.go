@@ -23,22 +23,22 @@ var ctxIcons = map[string]string{
 	"emblems": "emblem-favorite", "emotes": "face-smile", "animations": "process-working",
 }
 
-// styles are the kiriGO styles the settings offer: "" is the user's choice
-// (chiyukiappsrc, else the one like Plasma's).
-var (
-	styleIDs    = []string{"", "breeze", "darkly", "aurora"}
-	styleLabels = []string{"Come Plasma", "Breeze", "Darkly", "Aurora"}
-)
-
-// style is the kiriGO style the settings choose, nil for the user's.
-func (a *App) style() *kirigo.Style {
-	f, ok := kirigo.Styles[a.st.Style]
-	if !ok {
-		return nil
+// styleName is the kiriGO style the windows wear, as chiyukiappsrc chooses
+// it for this app or for all of them: "" is the one like Plasma's.
+func styleName() string {
+	switch kde.Current().Prefs(appID).Style {
+	case "breeze":
+		return "Breeze"
+	case "darkly":
+		return "Darkly"
+	case "aurora":
+		return "Aurora"
 	}
-	s := f(kde.Current())
-	return &s
+	return "Come Plasma"
 }
+
+// appID names the app's group in chiyukiappsrc: [App][sic-blackbird-beauty].
+const appID = "sic-blackbird-beauty"
 
 // palOf is the color scheme's colors as the palette BlackBird's own widgets
 // draw with: the grid's tiles, the sets' rows, the settings' groups.
@@ -64,7 +64,7 @@ func palOf(p kirigo.Palette) *palette {
 func (a *App) setupMain() {
 	k := &a.kapp
 	k.Title = "BlackBird Beauty"
-	k.AppID = "sic-blackbird-beauty"
+	k.AppID = appID
 	// The bird collapses and expands the sidebar, as StratoTanker's logo;
 	// the choice is kept for the next start.
 	k.Sidebar = kirigo.Sidebar{
@@ -94,7 +94,6 @@ func (a *App) view(c *ui.Context) {
 
 // frame sets the drawer and the pages for what the window shows now.
 func (a *App) frame(c *ui.Context) {
-	a.kapp.Style = a.style()
 	if a.toast != "" {
 		c.Toast(a.toast)
 		a.toast = ""
@@ -243,13 +242,12 @@ func (a *App) openSettings() {
 func (a *App) setupSettings() {
 	k := &a.kset
 	k.Title = "Impostazioni"
-	k.AppID = "sic-blackbird-beauty"
+	k.AppID = appID
 	if a.setPageK == nil {
 		a.setPageK = &kirigo.Page{Key: "settings", Content: a.settingsContent}
 	}
 	k.Pages.ReplaceAll(a.setPageK)
 	k.Frame = func(c *ui.Context) {
-		k.Style = a.style()
 		page := a.currentSettingsPage()
 		a.setPageK.Title = page.title
 		k.Drawer = k.Drawer[:0]

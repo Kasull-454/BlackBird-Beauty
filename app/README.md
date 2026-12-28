@@ -30,7 +30,8 @@ colori, il tema di icone e lo stile di Plasma (Breeze, Darkly o Aurora di Breeze
 - **Scarica set** apre la finestra di KDE per installarne altri (Kora, BeautyLine…); quando si
   chiude, i set si rileggono.
 - In **Impostazioni → Generale** si attiva il pacchetto chiaro o scuro come tema di icone del sistema;
-  in **Aspetto** si sceglie lo stile kiriGO delle finestre (se no quello di Plasma).
+  **Aspetto** dice lo stile kiriGO in uso: stile, colori, trasparenza e pulsanti vengono da
+  `chiyukiappsrc` e si scelgono con Chiyuki MakeUp, per tutte le app o solo per questa.
 
 I set sono famiglie di temi con le loro varianti: Papirus = Papirus-Light + Papirus-Dark, Breeze =
 breeze + breeze-dark. Quelli che esistono solo scuri valgono per entrambi, con un avviso sul

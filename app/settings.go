@@ -171,14 +171,11 @@ func (a *App) generalPage(c *ui.Context, pal *palette) {
 // --- Aspetto ---
 
 func (a *App) appearancePage(c *ui.Context, pal *palette) {
-	settingsGroup(c, pal, "Finestre", "Lo stile di kiriGO per le finestre di BlackBird Beauty. «Come Plasma» segue "+
-		"chiyukiappsrc, se no lo stile delle applicazioni di Plasma. I pulsanti della finestra, la loro taglia "+
-		"e le icone si scelgono per tutte le app libchiyuki in chiyukiappsrc (kirigo-cfg).", func() {
+	settingsGroup(c, pal, "Finestre", "Stile, colori, trasparenza, pulsanti della finestra e icone sono le "+
+		"preferenze comuni delle app libchiyuki, in ~/.config/chiyukiappsrc: si scelgono con Chiyuki MakeUp, "+
+		"per tutte le app o solo per BlackBird Beauty.", func() {
 		settingRow(c, pal, "Stile", "", func() {
-			if segmented(c, pal, "style", &a.st.Style, styleIDs, styleLabels) {
-				a.save()
-				a.redraw()
-			}
+			ui.Text(c, styleName()).TextColor(pal.TextMuted)
 		})
 	})
 }

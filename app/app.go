@@ -23,9 +23,7 @@ type state struct {
 	Dark          bool        `json:"dark,omitempty"`
 	Recipe        pack.Recipe `json:"recipe"`
 	WindowButtons string      `json:"windowButtons,omitempty"` // no longer used: kiriGO's buttons follow chiyukiappsrc
-	// Style is the kiriGO style of the windows ("breeze", "darkly", "aurora"),
-	// "" the user's (chiyukiappsrc, else the one like Plasma's).
-	Style string `json:"style,omitempty"`
+	Style         string      `json:"style,omitempty"`         // no longer used: the style comes from chiyukiappsrc
 	// SidebarCollapsed is the drawer reduced to its icons.
 	SidebarCollapsed bool `json:"sidebarCollapsed,omitempty"`
 }
