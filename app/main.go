@@ -10,6 +10,8 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/kde"
 )
 
 func main() {
@@ -20,6 +22,9 @@ func main() {
 	if !mygo.App.RequestSingleInstanceLock() {
 		return
 	}
+	// the app's group in chiyukiappsrc ([App][sic-blackbird-beauty])
+	// chooses from the first window: born opaque or see-through as it says
+	kde.SetAppID(appID)
 	a := newApp()
 	mygo.App.WhenReady(func() {
 		a.setupMain()
