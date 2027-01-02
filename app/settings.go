@@ -10,10 +10,12 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/kirigo"
 )
 
-// The settings window, as SiC-tty's: its pages on the left, each in a
-// card of groups of rows.
+// The settings: kiriGO's window (settingsWindow), with BlackBird's
+// Generale in groups of rows.
 
 //go:embed assets/icons/icon.png
 var appIcon []byte
@@ -26,25 +28,33 @@ var appIconImage = sync.OnceValue(func() ui.ImageSource {
 	return img
 })
 
-type settingsPage struct {
-	id, title string
-	// themeIcon is the page's icon in the drawer, from the icon theme.
-	themeIcon string
-}
-
-var settingsPages = []settingsPage{
-	{id: "general", title: "Generale", themeIcon: "configure"},
-	{id: "appearance", title: "Aspetto", themeIcon: "preferences-desktop-theme-global"},
-	{id: "about", title: "Informazioni", themeIcon: "help-about"},
-}
-
-func (a *App) currentSettingsPage() settingsPage {
-	for _, p := range settingsPages {
-		if p.id == a.setPage {
-			return p
-		}
+// settingsWindow is BlackBird's settings in kiriGO's own window: Generale
+// is BlackBird's, kiriGO adds its Aspetto after it, and Informazioni last.
+func (a *App) settingsWindow() *kirigo.Settings {
+	return &kirigo.Settings{
+		NoSidebarEntry: true, // the sidebar's foot has BlackBird's entry, with the packs' folder
+		Width:          860, Height: 640,
+		Sections: []kirigo.SettingsSection{
+			{Key: "general", Title: "Generale", Icon: "configure", Content: a.generalSection},
+		},
+		About: kirigo.About{
+			Image:   appIconImage(),
+			Tagline: "Combina pacchetti icone",
+			License: "MIT",
+			Website: "https://github.com/Kasull-454/BlackBird-Beauty",
+			Credits: []kirigo.Credit{{Name: "Kasull-454", What: "Ideazione e progetto"}},
+			Content: func(c *ui.Context, pc *kirigo.PageContext) {
+				ui.Text(c, "Ogni pacchetto elenca in CREDITS.md i set da cui viene, con le loro licenze.").
+					FontSize(12).TextColor(pc.Palette.MutedText)
+			},
+		},
 	}
-	return settingsPages[0]
+}
+
+// generalSection is the Generale section, in BlackBird's groups of rows.
+func (a *App) generalSection(c *ui.Context, pc *kirigo.PageContext) {
+	pal := palOf(pc.Palette)
+	ui.Column(c).Gap(22).MaxWidth(660).Children(func() { a.generalPage(c, pal) })
 }
 
 func groupTitle(c *ui.Context, pal *palette, title string) {
@@ -144,7 +154,7 @@ func (a *App) generalPage(c *ui.Context, pal *palette) {
 				mygo.Shell.OpenPath(a.st.OutDir)
 			}
 			if button(c, "change-out-dir", "Cambia…", "", false, pal) {
-				a.chooseOutDir(a.setWin)
+				a.chooseOutDir(nil)
 			}
 		})
 		settingRow(c, pal, "Tema di icone del sistema", currentIconTheme(), func() {
@@ -165,41 +175,6 @@ func (a *App) generalPage(c *ui.Context, pal *palette) {
 				a.scan()
 			}
 		})
-	})
-}
-
-// --- Aspetto ---
-
-func (a *App) appearancePage(c *ui.Context, pal *palette) {
-	settingsGroup(c, pal, "Finestre", "Stile, colori, trasparenza, pulsanti della finestra e icone sono le "+
-		"preferenze comuni delle app libchiyuki, in ~/.config/chiyukiappsrc: si scelgono con Chiyuki MakeUp, "+
-		"per tutte le app o solo per BlackBird Beauty.", func() {
-		settingRow(c, pal, "Stile", "", func() {
-			ui.Text(c, styleName()).TextColor(pal.TextMuted)
-		})
-	})
-}
-
-// --- Informazioni ---
-
-func (a *App) aboutPage(c *ui.Context, pal *palette) {
-	ui.Column(c).Gap(10).AlignItems(ui.Center).Padding(24, 0).Children(func() {
-		ui.Image(c, appIconImage()).Size(64, 64).Label("BlackBird Beauty")
-		ui.Text(c, "BlackBird Beauty").FontSize(19).FontWeight(650).TextColor(pal.Text)
-		ui.Text(c, "Combina pacchetti icone").FontSize(13).TextColor(pal.TextMuted)
-		ui.Text(c, mygo.App.Version()).FontSize(12).TextColor(pal.TextFaint)
-	})
-	settingsGroup(c, pal, "Riconoscimenti", "Ogni pacchetto elenca in CREDITS.md i set da cui viene, con le loro licenze.", func() {
-		creditRow(c, pal, "Kasull-454", "Ideazione e progetto", "")
-		creditRow(c, pal, "MyGo", "L'interfaccia", "github.com/egoist/mygo")
-	})
-}
-
-func creditRow(c *ui.Context, pal *palette, name, what, link string) {
-	settingRow(c, pal, name, what, func() {
-		if link != "" {
-			ui.Link(c, link, "https://"+link).FontSize(12.5)
-		}
 	})
 }
 

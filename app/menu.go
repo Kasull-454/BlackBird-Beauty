@@ -6,6 +6,8 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/Kasull-454/libchiyuki/kirigo"
+
 	"blackbird/internal/pack"
 )
 
@@ -63,13 +65,7 @@ func (a *App) buildMenu() *mygo.Menu {
 			{Label: "Usa " + r.PackName(true) + " come tema di icone", Click: do(func() { a.usePack(true) })},
 		}},
 		{Label: "Aiuto", Submenu: []*mygo.MenuItem{
-			{Label: "Informazioni su BlackBird Beauty", Click: do(func() {
-				a.setPage = "about"
-				a.openSettings()
-				if a.setWin != nil {
-					a.setWin.Invalidate()
-				}
-			})},
+			{Label: "Informazioni su BlackBird Beauty", Click: do(func() { a.kapp.OpenSettings(kirigo.AboutKey) })},
 		}},
 	})
 }
@@ -107,9 +103,7 @@ func (a *App) setDark(dark bool) {
 
 // redraw draws the windows again, after a menu's action.
 func (a *App) redraw() {
-	for _, w := range []*mygo.Window{a.win, a.setWin} {
-		if w != nil {
-			w.Invalidate()
-		}
+	if a.win != nil {
+		a.win.Invalidate()
 	}
 }

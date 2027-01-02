@@ -7,10 +7,8 @@ package main
 import (
 	"strings"
 
-	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/Kasull-454/libchiyuki/kde"
 	"github.com/Kasull-454/libchiyuki/kirigo"
 
 	"blackbird/internal/pack"
@@ -21,20 +19,6 @@ var ctxIcons = map[string]string{
 	"apps": "applications-all", "places": "folder", "mimetypes": "text-x-generic", "devices": "drive-harddisk",
 	"status": "dialog-information", "actions": "system-run", "categories": "applications-other",
 	"emblems": "emblem-favorite", "emotes": "face-smile", "animations": "process-working",
-}
-
-// styleName is the kiriGO style the windows wear, as chiyukiappsrc chooses
-// it for this app or for all of them: "" is the one like Plasma's.
-func styleName() string {
-	switch kde.Current().Prefs(appID).Style {
-	case "breeze":
-		return "Breeze"
-	case "darkly":
-		return "Darkly"
-	case "aurora":
-		return "Aurora"
-	}
-	return "Come Plasma"
 }
 
 // appID names the app's group in chiyukiappsrc: [App][sic-blackbird-beauty].
@@ -70,10 +54,6 @@ func (a *App) setupMain() {
 	k.Sidebar = kirigo.Sidebar{
 		Collapsible: true, Collapsed: a.st.SidebarCollapsed,
 		Logo: birdIcon, Title: "BlackBird Beauty", Footer: a.sidebarFooter,
-		OnToggle: func(collapsed bool) {
-			a.st.SidebarCollapsed = collapsed
-			a.save()
-		},
 	}
 	k.HeaderCenter = func(c *ui.Context) {
 		ui.SearchField(c, &a.query).Placeholder("Cerca un'icona").Grow(1).MinWidth(120)
@@ -82,6 +62,10 @@ func (a *App) setupMain() {
 	k.Frame = a.frame
 	a.ctxPage = &kirigo.Page{Key: "ctx", Bare: true, Content: a.ctxContent}
 	k.Pages.ReplaceAll(a.ctxPage)
+	// kiriGO's settings window: Generale, then its Aspetto (style, colors,
+	// transparency, window buttons, as chiyukiappsrc has them), then
+	// Informazioni; the sidebar's foot keeps BlackBird's own entry
+	k.Settings = a.settingsWindow()
 	k.Menu = a.buildMenu()
 	k.MenuAtStart = true // the app's menu at the top left, beside the sidebar, as libchiyuki says
 	a.menu = k.Menu
@@ -157,7 +141,7 @@ func (a *App) frame(c *ui.Context) {
 }
 
 // toggleSidebar collapses the sidebar to its icons, or expands it (the
-// View menu's entry); OnToggle keeps the choice.
+// View menu's entry); kiriGO keeps the choice, in chiyukiappsrc.
 func (a *App) toggleSidebar() {
 	a.kapp.Sidebar.Toggle()
 	if a.win != nil {
@@ -243,64 +227,5 @@ func (a *App) ctxContent(c *ui.Context, pc *kirigo.PageContext) {
 	})
 }
 
-// openSettings opens the settings' window, a kiriGO app of its own.
-func (a *App) openSettings() {
-	if a.setWin != nil {
-		a.setWin.Focus()
-		return
-	}
-	a.setupSettings()
-	a.setWin = a.kset.NewWindow(mygo.WindowOptions{
-		Title:     "Impostazioni di BlackBird Beauty",
-		Width:     860,
-		Height:    640,
-		MinWidth:  560,
-		MinHeight: 440,
-		StateKey:  "settings",
-		Content:   ui.View(a.settingsView),
-	})
-	a.setWin.OnClosed(func() { a.setWin = nil })
-}
-
-// setupSettings readies the settings' kiriGO app.
-func (a *App) setupSettings() {
-	k := &a.kset
-	k.Title = "Impostazioni"
-	k.AppID = appID
-	if a.setPageK == nil {
-		a.setPageK = &kirigo.Page{Key: "settings", Content: a.settingsContent}
-	}
-	k.Pages.ReplaceAll(a.setPageK)
-	k.Frame = func(c *ui.Context) {
-		page := a.currentSettingsPage()
-		a.setPageK.Title = page.title
-		k.Drawer = k.Drawer[:0]
-		for _, p := range settingsPages {
-			k.Drawer = append(k.Drawer, kirigo.Action{Text: p.title, Icon: p.themeIcon, Checked: p.id == page.id, Key: p.id,
-				Do: func() { a.setPage = p.id }})
-		}
-	}
-}
-
-// settingsView is the settings' window's view.
-func (a *App) settingsView(c *ui.Context) {
-	if a.setPageK == nil {
-		a.setupSettings()
-	}
-	a.kset.View(c)
-}
-
-// settingsContent is the settings page chosen in the drawer.
-func (a *App) settingsContent(c *ui.Context, pc *kirigo.PageContext) {
-	pal := palOf(pc.Palette)
-	ui.Column(c).Gap(22).MaxWidth(660).Children(func() {
-		switch a.currentSettingsPage().id {
-		case "general":
-			a.generalPage(c, pal)
-		case "appearance":
-			a.appearancePage(c, pal)
-		case "about":
-			a.aboutPage(c, pal)
-		}
-	})
-}
+// openSettings opens kiriGO's settings window, where it shows last.
+func (a *App) openSettings() { a.kapp.OpenSettings("") }

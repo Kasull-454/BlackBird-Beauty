@@ -24,7 +24,8 @@ type state struct {
 	Recipe        pack.Recipe `json:"recipe"`
 	WindowButtons string      `json:"windowButtons,omitempty"` // no longer used: kiriGO's buttons follow chiyukiappsrc
 	Style         string      `json:"style,omitempty"`         // no longer used: the style comes from chiyukiappsrc
-	// SidebarCollapsed is the drawer reduced to its icons.
+	// SidebarCollapsed is where the drawer starts until chiyukiappsrc has
+	// the choice: kiriGO keeps it there now ([App][sic-blackbird-beauty]).
 	SidebarCollapsed bool `json:"sidebarCollapsed,omitempty"`
 }
 
@@ -58,12 +59,6 @@ type App struct {
 	grid     ui.GridState
 	toast    string
 	thumbs   map[string]any // a file's preview: *ui.SVG, *ui.Bitmap or nil
-
-	// the settings window
-	setWin   *mygo.Window
-	kset     kirigo.App
-	setPageK *kirigo.Page
-	setPage  string
 
 	// size is what the pack weighs, light and dark, worked out in the
 	// background as the recipe changes; sizeGen tells the latest.
@@ -138,12 +133,7 @@ func (a *App) update(fn func()) {
 	case a.post != nil:
 		a.post(fn)
 	case a.win != nil:
-		a.win.Update(func() {
-			fn()
-			if a.setWin != nil {
-				a.setWin.Invalidate()
-			}
-		})
+		a.win.Update(fn)
 	}
 }
 
@@ -212,9 +202,6 @@ func (a *App) changed() {
 	a.resolve()
 	if a.win != nil {
 		a.win.Invalidate()
-	}
-	if a.setWin != nil {
-		a.setWin.Invalidate()
 	}
 }
 

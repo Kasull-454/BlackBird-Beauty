@@ -33,10 +33,14 @@ finish-args:
   - --filesystem=xdg-data/icons:create
   # le impostazioni dell'app, le stesse dell'installazione nativa
   - --filesystem=xdg-config/sic-blackbird-beauty:create
+  # chiyukiappsrc, le preferenze comuni delle app Chiyuki: la sezione Aspetto
+  # di kiriGO le scrive con kde.WritePref, che scrive un file temporaneo
+  # accanto e lo rinomina, quindi serve la cartella ~/.config in scrittura
+  # (i file di KDE qui sotto restano in sola lettura)
+  - --filesystem=xdg-config
   # quello che libchiyuki legge di KDE: colori, tema di icone, pulsanti, stile
   - --filesystem=xdg-config/kdeglobals:ro
   - --filesystem=xdg-config/kwinrc:ro
-  - --filesystem=xdg-config/chiyukiappsrc:ro
   - --filesystem=xdg-config/breezengrc:ro
   - --filesystem=xdg-config/darklyrc:ro
   - --filesystem=xdg-config/kdecoration_mygoterialrc:ro

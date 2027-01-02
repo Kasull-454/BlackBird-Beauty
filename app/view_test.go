@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+
+	"github.com/Kasull-454/libchiyuki/kirigo"
 )
 
 // TestSnapshots drives the window headless with the installed sets, draws
@@ -84,14 +86,14 @@ func TestSnapshots(t *testing.T) {
 	}
 	click("App")
 	shot("apps-dark")
-	// The bird collapses the sidebar and expands it, and the choice is kept.
+	// The bird collapses the sidebar and expands it.
 	click("Riduci la barra laterale")
-	if !a.kapp.Sidebar.Collapsed || !a.st.SidebarCollapsed {
+	if !a.kapp.Sidebar.Collapsed {
 		t.Fatal("the bird did not collapse the sidebar")
 	}
 	shot("apps-collapsed-dark")
 	click("Estendi la barra laterale")
-	if a.kapp.Sidebar.Collapsed || a.st.SidebarCollapsed {
+	if a.kapp.Sidebar.Collapsed {
 		t.Fatal("the bird did not expand the sidebar")
 	}
 	click("Cartelle")
@@ -158,20 +160,16 @@ func TestSnapshots(t *testing.T) {
 		}
 	}
 
-	// The settings window.
-	st := ui.NewTester(a.settingsView, 860, 640)
+	// The settings: BlackBird's Generale, as kiriGO's window shows it (its
+	// Aspetto and Informazioni are kiriGO's own).
+	k := &kirigo.App{AppID: appID}
+	k.Pages.Push(&kirigo.Page{Key: "general", Title: "Generale", Content: a.generalSection})
+	st := ui.NewTester(k.View, 860, 640)
 	st.SetDark(true)
-	sshot := func(name string) {
-		settle()
-		st.Advance(time.Second)
-		st.Frame()
-		f, _ := os.Create(filepath.Join(out, name+".png"))
-		png.Encode(f, st.Image())
-		f.Close()
-	}
-	sshot("settings-general")
-	if err := st.Click("Aspetto"); err != nil {
-		t.Fatal(err)
-	}
-	sshot("settings-appearance")
+	settle()
+	st.Advance(time.Second)
+	st.Frame()
+	f, _ := os.Create(filepath.Join(out, "settings-general.png"))
+	png.Encode(f, st.Image())
+	f.Close()
 }
